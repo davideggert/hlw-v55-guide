@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero Line Wars RoC v5.5 – Helden, Teams, Items &amp; Guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151820'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%23343a4d' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='700' text-anchor='middle' fill='%23e6e9ef'%3EHLW%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Kompakte Referenz für Hero Line Wars RoC v5.5: alle 40 Helden, Team-Generator & Synergie-Vorschläge, alle 30 Shop-Items, Bindings und 60-Sekunden-Guide.">
+  <meta name="theme-color" content="#0d0f13">
+  <link rel="stylesheet" href="css/style.css?v=9219764a">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-brand">
+      <h1 class="site-title">Hero Line Wars RoC v5.5</h1>
+    </div>
+    <nav class="nav-tabs" aria-label="Hauptnavigation">
+      <button id="tab-btn-heroes" class="nav-tab active" type="button" data-tab="heroes"><span>🛡️</span>Helden</button>
+      <button id="tab-btn-teams" class="nav-tab" type="button" data-tab="teams"><span>👥</span>Teams</button>
+      <button id="tab-btn-items" class="nav-tab" type="button" data-tab="items"><span>🎒</span>Items</button>
+      <button id="tab-btn-rules" class="nav-tab" type="button" data-tab="rules"><span>📖</span>Regeln &amp; Befehle</button>
+    </nav>
+    <div class="header-meta">40 Helden · 30 Items · v5.5</div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- TAB 1: HELDEN (CLEAN, OHNE TEAM-PLANER) -->
+    <section id="tab-heroes" class="tab-panel active" aria-labelledby="tab-btn-heroes">
+      <div class="heroes-page">
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="hero-search" class="search-input" type="search" placeholder="Held oder Fähigkeit suchen…" autocomplete="off">
+            <button id="search-clear" class="search-clear" type="button" aria-label="Suche leeren">&times;</button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Gruppierung">
+            <button class="view-btn active" type="button" data-group="role">Nach Spielstil</button>
+            <button class="view-btn" type="button" data-group="tavern">Nach Taverne</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Rollen-Filter">
+            <span class="filter-label">Rolle</span>
+            <button class="filter-btn active" type="button" data-role="ALL">Alle</button>
+            <button class="filter-btn" type="button" data-role="Tank">🛡️ Tank</button>
+            <button class="filter-btn" type="button" data-role="AoE">💥 AoE</button>
+            <button class="filter-btn" type="button" data-role="DPS">🎯 DPS</button>
+            <button class="filter-btn" type="button" data-role="Support">✨ Support</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Reichweiten-Filter">
+            <span class="filter-label">Typ</span>
+            <button class="filter-btn active" type="button" data-range="ALL">Alle</button>
+            <button class="filter-btn" type="button" data-range="melee">🗡️ Nah</button>
+            <button class="filter-btn" type="button" data-range="ranged">🏹 Fern</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Schwierigkeit-Filter">
+            <span class="filter-label">Stufe</span>
+            <button class="filter-btn active" type="button" data-diff="ALL">Alle</button>
+            <button class="filter-btn" type="button" data-diff="1"><span class="diff-pip d1"></span>Einfach</button>
+            <button class="filter-btn" type="button" data-diff="2"><span class="diff-pip d2"></span>Mittel</button>
+            <button class="filter-btn" type="button" data-diff="3"><span class="diff-pip d3"></span>Schwer</button>
+            <button class="filter-btn" type="button" data-diff="4"><span class="diff-pip d4"></span>Experte</button>
+          </div>
+
+          <div id="result-count" class="result-count">40 / 40 Helden</div>
+        </div>
+
+        <div class="split-layout">
+          <div id="hero-list-col" class="hero-list-col"></div>
+          <aside id="hero-detail-col" class="hero-detail-col" aria-label="Heldendetails"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEAMS (RANDOM TEAM GENERATOR + SYNERGY COMBOS) -->
+    <section id="tab-teams" class="tab-panel" aria-labelledby="tab-btn-teams">
+      <div class="teams-page">
+        <article class="gen-card">
+          <div class="gen-head">
+            <div>
+              <h2>🎲 Zufalls-Team würfeln</h2>
+              <p>Wähle eure Spieleranzahl und erlaubte Schwierigkeitsstufen – der Generator würfelt ein passendes, ausgewogenes Team. Einzelne Plätze lassen sich fixieren (🔒) oder separat neu würfeln (🔄).</p>
+            </div>
+          </div>
+
+          <div class="gen-controls">
+            <div class="gen-ctrl-block" role="group" aria-label="Spieleranzahl">
+              <span class="gen-lbl">Spieler</span>
+              <button type="button" class="size-btn" data-tsize="1">1v1</button>
+              <button type="button" class="size-btn" data-tsize="2">2</button>
+              <button type="button" class="size-btn" data-tsize="3">3</button>
+              <button type="button" class="size-btn active" data-tsize="4">4</button>
+              <button type="button" class="size-btn" data-tsize="5">5</button>
+            </div>
+
+            <div class="gen-ctrl-block" role="group" aria-label="Erlaubte Schwierigkeitsstufen">
+              <span class="gen-lbl">Stufen</span>
+              <button type="button" class="diff-toggle-btn active" data-tdiff="1"><span class="diff-pip d1"></span>Einfach</button>
+              <button type="button" class="diff-toggle-btn active" data-tdiff="2"><span class="diff-pip d2"></span>Mittel</button>
+              <button type="button" class="diff-toggle-btn active" data-tdiff="3"><span class="diff-pip d3"></span>Schwer</button>
+              <button type="button" class="diff-toggle-btn active" data-tdiff="4"><span class="diff-pip d4"></span>Experte</button>
+            </div>
+
+            <label class="balance-check">
+              <input id="gen-balanced" type="checkbox" checked>
+              <span>Ausgewogene Rollen erzwingen</span>
+            </label>
+
+            <button id="gen-roll-btn" class="roll-btn" type="button">🎲 Team würfeln</button>
+          </div>
+
+          <div id="rolled-grid" class="rolled-grid"></div>
+          <div id="gen-eval" class="gen-eval-strip"></div>
+        </article>
+
+        <!-- Curated Synergy Teams -->
+        <section class="combos-section">
+          <div class="combos-head">
+            <div>
+              <h2>Starke Team-Vorschläge &amp; Synergien</h2>
+              <p>Erprobte Kombinationen je Schwierigkeitsstufe (keine gemischten Stufen). Wähle eure Teamgröße und Stufe, klicke einen Helden für Details oder lade das Team oben in den Generator.</p>
+            </div>
+          </div>
+          <div class="combos-filters">
+            <div class="gen-ctrl-block" role="group" aria-label="Teamgröße filtern">
+              <span class="gen-lbl">Größe</span>
+              <div class="filter-group">
+                <button type="button" class="filter-btn active" data-csize="ALL">Alle</button>
+                <button type="button" class="filter-btn" data-csize="2">2er</button>
+                <button type="button" class="filter-btn" data-csize="3">3er</button>
+                <button type="button" class="filter-btn" data-csize="4">4er</button>
+                <button type="button" class="filter-btn" data-csize="5">5er</button>
+              </div>
+            </div>
+            <div class="gen-ctrl-block" role="group" aria-label="Schwierigkeitsstufe filtern">
+              <span class="gen-lbl">Stufe</span>
+              <div class="filter-group">
+                <button type="button" class="filter-btn active" data-cdiff="ALL">Alle</button>
+                <button type="button" class="filter-btn" data-cdiff="1"><span class="diff-pip d1"></span>Einfach</button>
+                <button type="button" class="filter-btn" data-cdiff="2"><span class="diff-pip d2"></span>Mittel</button>
+                <button type="button" class="filter-btn" data-cdiff="3"><span class="diff-pip d3"></span>Schwer</button>
+                <button type="button" class="filter-btn" data-cdiff="4"><span class="diff-pip d4"></span>Experte</button>
+              </div>
+            </div>
+            <span id="combos-count" class="combos-count"></span>
+          </div>
+          <div id="combos-grid" class="combos-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: ITEMS -->
+    <section id="tab-items" class="tab-panel" aria-labelledby="tab-btn-items">
+      <div class="items-page">
+        <div class="shop-banner">
+          <div class="shop-banner-text">
+            <h2>Wo bekomme ich Items?</h2>
+            <p>Alle <strong>3 Shops</strong> stehen in beiden Lanes direkt <strong>rechts neben dem Circle of Power</strong> übereinander. Du kannst jederzeit aus der Ferne einkaufen – gekaufte Items landen im Kreis vor dem Shop. Ab 100.000 Gold gilt: <code>1 Holz = 100.000 Gold</code>.</p>
+          </div>
+          <div class="shop-map-strip" aria-label="Ingame-Anordnung der 3 Shops">
+            <div class="shop-portal-col">
+              <span>⭕</span>
+              <span>Portal</span>
+            </div>
+            <div class="shop-stack">
+              <div class="shop-stack-item"><span class="shop-stack-pos">Oben</span><span>🔮 <strong>Magical Artifacts</strong></span></div>
+              <div class="shop-stack-item"><span class="shop-stack-pos">Mitte</span><span>⚔️ <strong>Armory</strong></span></div>
+              <div class="shop-stack-item"><span class="shop-stack-pos">Unten</span><span>🧪 <strong>Potion Shop</strong></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="item-search" class="search-input" type="search" placeholder="Item oder Effekt suchen…" autocomplete="off">
+            <button id="item-search-clear" class="search-clear" type="button" aria-label="Suche leeren">&times;</button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Item-Gruppierung">
+            <button class="view-btn active" type="button" data-igroup="shop">Nach Shop</button>
+            <button class="view-btn" type="button" data-igroup="phase">Nach Spielphase</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Shop-Filter">
+            <span class="filter-label">Shop</span>
+            <button class="filter-btn active" type="button" data-ishop="ALL">Alle</button>
+            <button class="filter-btn" type="button" data-ishop="top">🔮 Magical Artifacts</button>
+            <button class="filter-btn" type="button" data-ishop="middle">⚔️ Armory</button>
+            <button class="filter-btn" type="button" data-ishop="bottom">🧪 Potion Shop</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Phasen-Filter">
+            <span class="filter-label">Phase</span>
+            <button class="filter-btn active" type="button" data-iphase="ALL">Alle</button>
+            <button class="filter-btn" type="button" data-iphase="early">Early</button>
+            <button class="filter-btn" type="button" data-iphase="mid">Mid</button>
+            <button class="filter-btn" type="button" data-iphase="endgame">Endgame</button>
+            <button class="filter-btn" type="button" data-iphase="potion">Tränke</button>
+          </div>
+
+          <div id="item-count" class="result-count">30 / 30 Items</div>
+        </div>
+
+        <div id="items-list-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REGELN & BEFEHLE (MIT WC3-BINDINGS, OHNE ITEMS) -->
+    <section id="tab-rules" class="tab-panel" aria-labelledby="tab-btn-rules">
+      <div class="rules-page">
+        <div class="rules-intro">
+          <h2>So funktioniert Hero Line Wars – in 60 Sekunden</h2>
+          <p>Alles, was man für die erste Runde wissen muss: Spielprinzip, Kontrollgruppen-Bindings am Spielstart, Creep-Timings und Chatbefehle.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num"><span class="step-badge">1</span> Ziel</div>
+            <h3>Keine Creeps durchlassen</h3>
+            <p>Beide Teams starten mit <strong>100 Leben</strong>. Gegner schicken Creeps auf eure Lane – kommt eins durchs Ziel, verliert ihr Leben. Wer zuerst 0 hat, verliert.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num"><span class="step-badge">2</span> Goldene Regel</div>
+            <h3>Income schlägt alles</h3>
+            <p>Jedes Creep, das du sendest, erhöht dauerhaft dein <strong>Income</strong> (regelmäßiges Gold). Horte kein Gold – gib es früh fast komplett für Creeps aus!</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num"><span class="step-badge">3</span> Einkaufen</div>
+            <h3>Erst Items, dann Stats</h3>
+            <p>Kauf zuerst richtige Items in den 3 Shops (siehe <strong>Items</strong>-Tab). Attributpunkte per Chat (<code>-str</code>/<code>-agi</code>/<code>-int</code>) lohnen sich erst, wenn dein Build steht.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num"><span class="step-badge">4</span> Lategame</div>
+            <h3>Level-120-Meilenstein</h3>
+            <p>Ab <strong>Level 120</strong> bekommt jeder Held gratis <strong>Blink</strong> (Sprung auf die Gegner-Lane) – und <strong>30 %</strong> deiner Angriffe ignorieren jede Rüstung.</p>
+          </article>
+        </div>
+
+        <!-- NEW: WC3 Bindings / Kontrollgruppen am Spielbeginn -->
+        <article class="rule-card">
+          <div class="rule-card-head">
+            <h2>⌨️ Pflicht am Spielstart: Bindings (Kontrollgruppen)</h2>
+            <span class="rule-card-sub">Der größte Gamechanger in Warcraft 3 – Creeps senden &amp; einkaufen, ohne von der Lane wegzuscrollen</span>
+          </div>
+
+          <div class="bind-howto">
+            <div class="bind-step">
+              <strong>1. Belegen: <code>Strg + Zahl</code></strong>
+              Held oder Gebäude anklicken und z. B. <code>Strg + 2</code> drücken. Die Auswahl ist ab sofort gespeichert.
+            </div>
+            <div class="bind-step">
+              <strong>2. Blind bedienen: <code>1× Zahl</code></strong>
+              Wählt das Gebäude aus, während deine <strong>Kamera auf deiner Lane bleibt</strong> – du kannst blind Creeps senden oder Items kaufen!
+            </div>
+            <div class="bind-step">
+              <strong>3. Hinspringen: <code>2× Zahl</code></strong>
+              Zweimal schnell tippen zentriert die Kamera sofort auf deinen Helden oder das gebundene Gebäude.
+            </div>
+          </div>
+
+          <div class="bind-keys-grid">
+            <div class="bind-key-card primary">
+              <span class="keycap">1</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">Dein Held (oder <code>F1</code>)</span>
+                <span class="bind-key-desc">Sofort zurück zur Heldensteuerung, wenn du gerade Creeps geschickt oder eingekauft hast.</span>
+              </div>
+            </div>
+            <div class="bind-key-card primary">
+              <span class="keycap">2</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">Creep-Gebäude ★ Wichtigste Taste!</span>
+                <span class="bind-key-desc">Zwischen den Wellen einfach <code>2</code> + Creep-Hotkey drücken. Nach Upgrade auf Tier 2/3 kurz mit <code>Strg + 2</code> neu binden!</span>
+              </div>
+            </div>
+            <div class="bind-key-card">
+              <span class="keycap">3</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">Hero Monsters (falls aktiv)</span>
+                <span class="bind-key-desc">Schneller Zugriff auf Finisher-Bosse, ohne erst hochscrollen zu müssen.</span>
+              </div>
+            </div>
+            <div class="bind-key-card">
+              <span class="keycap">4</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">🔮 Magical Artifacts (Shop oben)</span>
+                <span class="bind-key-desc">Fernkauf für Wings, Mana-Items, Fury Claws &amp; Endgame-Auren – Items landen direkt im Kreis.</span>
+              </div>
+            </div>
+            <div class="bind-key-card">
+              <span class="keycap">5</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">⚔️ Armory (Shop Mitte)</span>
+                <span class="bind-key-desc">Fernkauf für Waffen, Rüstungen, Schilde &amp; Endgame-Waffen während die Welle läuft.</span>
+              </div>
+            </div>
+            <div class="bind-key-card">
+              <span class="keycap">6</span>
+              <div class="bind-key-body">
+                <span class="bind-key-title">🧪 Potion Shop (Shop unten)</span>
+                <span class="bind-key-desc">Schnell Tränke nachkaufen (z. B. Antimagic, Vampiric oder Metamorphines) und per Wings abholen.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rule-card">
+          <div class="rule-card-head">
+            <h2>Wann upgrade ich meine Creeps?</h2>
+            <span class="rule-card-sub">Start: 80 Gold · 20 Income · Umrechnung: <code>1 Holz = 100.000 Gold</code></span>
+          </div>
+
+          <div class="tier-grid">
+            <div class="tier-box">
+              <div class="tier-top">
+                <span class="tier-name">Tier 1 – Creeps</span>
+                <span class="tier-cost">Kostenlos</span>
+              </div>
+              <p>Am Anfang im <em>Creep Choser</em> Good oder Bad wählen. Die günstigsten Creeps (5–55 Gold) bringen das <strong>meiste Income pro Gold</strong> (bis 20 % Rendite).</p>
+              <p style="color: var(--text-muted);">Bonus: Ab <strong>1.000 Team-Income</strong> bekommen Tier-1-Creeps +50 % HP, ab <strong>4.000</strong> sogar +100 % HP.</p>
+            </div>
+            <div class="tier-box">
+              <div class="tier-top">
+                <span class="tier-name">Tier 2 – Better Creeps</span>
+                <span class="tier-cost">30.000 Gold</span>
+              </div>
+              <p>Sobald das Einkommen sprudelt, auf Tier 2 upgraden. Die Creeps (1.000–12.000 Gold) sind deutlich zäher und bringen starke Auren &amp; Schilde mit.</p>
+            </div>
+            <div class="tier-box">
+              <div class="tier-top">
+                <span class="tier-name">Tier 3 – Best Creeps</span>
+                <span class="tier-cost">100.000 Gold</span>
+              </div>
+              <p><strong>Wichtiges Bonus-Fenster:</strong> Upgrade idealerweise erst bei <strong>20.001–30.000 Income</strong> – dann gibt es bis zu <strong>+5.000 Bonus-Income geschenkt</strong>! Vorher kurz mit <code>-u</code> prüfen.</p>
+            </div>
+          </div>
+
+          <div class="callout-warn">
+            <strong>Achtung – 0 Income bei Finishern!</strong> Die Tier-3-Bosse <em>Avatar</em> (Good, 100k G) &amp; <em>Doom</em> (Bad, 100k G) sowie alle <strong>Hero Monsters</strong> (6k / 50k / 25 Holz, 120 s Lebensdauer) bringen <strong>kein Income</strong>. Nur senden, wenn ihr die Gegner gezielt brechen wollt!
+          </div>
+        </article>
+
+        <article class="rule-card">
+          <div class="rule-card-head">
+            <h2>Die 4 wichtigsten Chatbefehle</h2>
+            <span class="rule-card-sub">Direkt im Spielchat eintippen</span>
+          </div>
+          <div class="cmd-quick-grid">
+            <div class="cmd-quick-card">
+              <code>-cam 3</code>
+              <span>Zoomt die Kamera weit raus – am besten <strong>sofort zum Spielstart</strong> eingeben!</span>
+            </div>
+            <div class="cmd-quick-card">
+              <code>-str max</code>
+              <span>Steckt Gold in dein Hauptattribut (<code>-str</code> / <code>-agi</code> / <code>-int</code>, je 100 G).</span>
+            </div>
+            <div class="cmd-quick-card">
+              <code>-u</code>
+              <span>Zeigt an, wie viel Bonus-Income du beim sofortigen Tier-3-Upgrade bekommst.</span>
+            </div>
+            <div class="cmd-quick-card">
+              <code>-stuck</code>
+              <span>Lässt deinen Helden neu spawnen, falls er irgendwo auf der Karte feststeckt.</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="rules-grid-2">
+          <article class="rule-card">
+            <div class="rule-card-head">
+              <h2>Weitere Spieler-Befehle</h2>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Befehl</th>
+                    <th>Was passiert?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>-lvl &lt;x|max&gt;</code></td>
+                    <td>Kauft Heldenlevel für je <strong>20.000 Gold</strong> (bis Level 120).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-random</code></td>
+                    <td>Wählt einen Zufallshelden (startet auf Level 2, wenn <code>-nl</code> aus).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-repick</code></td>
+                    <td>Einmaliger Heldenwechsel, falls du mit dem Pick unzufrieden bist.</td>
+                  </tr>
+                  <tr>
+                    <td><code>-switch &lt;1-5&gt;</code></td>
+                    <td>Fragt einen Helden-Tausch mit einem Teammitglied an.</td>
+                  </tr>
+                  <tr>
+                    <td><code>-i</code> / <code>-gm</code></td>
+                    <td>Zeigt/versteckt das Leaderboard (<code>-i</code>) bzw. den Spielmodus (<code>-gm</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-weather &lt;typ&gt;</code></td>
+                    <td>Lokales Wetter: <code>snow</code>, <code>rain</code>, <code>moon</code>, <code>wind</code>, <code>off</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="rule-card">
+            <div class="rule-card-head">
+              <h2>Host-Modi (erste 20 Sekunden)</h2>
+              <span class="rule-card-sub">Spieler 3 (Türkis) · kombinierbar, z. B. <code>-arstnk</code></span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kürzel</th>
+                    <th>Bedeutung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>-</code></td>
+                    <td><strong>Normal Game</strong> – Standardspiel ohne Einschränkungen.</td>
+                  </tr>
+                  <tr>
+                    <td><code>-ar</code> / <code>-st</code></td>
+                    <td><strong>Allrandom</strong> (alle zufällig) / <strong>Same Teams</strong> (identische Helden).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-nk</code> / <code>-nh</code></td>
+                    <td><strong>No Killer Creeps</strong> (kein Avatar/Doom) / <strong>No Hero Monsters</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>-tu</code></td>
+                    <td><strong>Team Upgrades</strong> – nur Upgrades der eigenen Seite (Good/Bad).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-ns</code> / <code>-na</code></td>
+                    <td><strong>No Shrine</strong> (keine Schreine) / <strong>No Auras</strong> (keine Creep-Auren).</td>
+                  </tr>
+                  <tr>
+                    <td><code>-nu</code> / <code>-nl</code> / <code>-nb</code></td>
+                    <td>Kein Tier-3-Bonus (<code>-nu</code>), kein Random-Lvl-2 (<code>-nl</code>), kein T1-HP-Bonus (<code>-nb</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RESPONSIVE MODAL (< 900px) -->
+  <div id="detail-modal" class="detail-modal-backdrop" role="dialog" aria-modal="true" aria-label="Heldendetails">
+    <div class="detail-modal-sheet">
+      <div class="modal-close-bar">
+        <span class="modal-close-title">Heldendetails</span>
+        <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Schließen">&times;</button>
+      </div>
+      <div id="modal-detail-body"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=222d7f3d" defer></script>
+  <script src="js/app.js?v=b108c723" defer></script>
+</body>
+</html>
