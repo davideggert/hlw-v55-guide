@@ -428,7 +428,7 @@ button, input { font: inherit; color: inherit; }
 }
 
 /* ---------------- TAB 1: HEROES ---------------- */
-.heroes-page { max-width: 1440px; margin: 0 auto; padding: 16px 24px 40px; }
+.heroes-page { max-width: 1220px; margin: 0 auto; padding: 16px 24px 40px; }
 
 .split-layout { display: flex; align-items: flex-start; gap: 20px; }
 .hero-list-col { flex: 0 0 60%; min-width: 0; }
@@ -804,7 +804,7 @@ button, input { font: inherit; color: inherit; }
 .combo-why { font-size: 12.5px; color: var(--text-body); line-height: 1.5; }
 
 /* ---------------- TAB 3: ITEMS ---------------- */
-.items-page { max-width: 1240px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 18px; }
+.items-page { max-width: 1220px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 18px; }
 .shop-banner {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center;
@@ -833,7 +833,7 @@ button, input { font: inherit; color: inherit; }
 .item-card-for { font-size: 11.5px; color: var(--text-dim); }
 
 /* ---------------- TAB 4: RULES & BINDINGS ---------------- */
-.rules-page { max-width: 1120px; margin: 0 auto; padding: 22px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
+.rules-page { max-width: 1220px; margin: 0 auto; padding: 22px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
 .rules-intro h2 { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 0.04em; color: var(--gold-bright); }
 .rules-intro p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
 .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -1044,6 +1044,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
 @media (max-width: 1080px) {
   .hero-filter-bar { flex-wrap: wrap; }
   .site-header-inner { padding: 0 16px; }
+  .heroes-page, .teams-page, .items-page, .rules-page { padding-left: 16px; padding-right: 16px; }
   .steps-grid, .cmd-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tier-grid, .shop-banner, .cheat-2, .cmd-more-grid { grid-template-columns: 1fr; }
   .combos-grid { grid-template-columns: 1fr; }
