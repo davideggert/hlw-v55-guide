@@ -3,10 +3,10 @@
 Statische Web-App für **Warcraft III: Hero Line Wars RoC v5.5** (optimiert für Hostinger Git Auto-Deploy).
 
 ## Inhalte
-- **Helden:** Alle 40 regulären Helden mit Spielstil, Schwierigkeitsstufe (4 Stufen), 2×2-Tavernenposition, Stärkenprofil, Fähigkeiten (CD/Mana) und Early/Mid/Endgame-Item-Builds.
-- **Teams:** Zufalls-Team-Generator (`1v1`, `2–5` Spieler, Schwierigkeitsstufen, Fixieren/Neu-Würfeln) + 16 stufenreine Synergie-Vorschläge.
+- **Helden:** Alle 40 regulären Helden mit Spielstil, Schwierigkeit (Einfach bis Experte), 2×2-Tavernenposition, Stärkenprofil, Fähigkeiten (CD/Mana) und verifizierten 6-Slot-Item-Builds (inkl. Shop-Position).
+- **Teams:** Zufalls-Team-Generator (`1v1`, `2–5` Spieler, Schwierigkeit, Fixieren/Neu-Würfeln) + 16 Team-Vorschläge.
 - **Items:** Alle 30 Shop-Items mit Original-Icons und 3-Shop-Übersicht.
-- **Regeln & Befehle:** 60-Sekunden-Guide, WC3-Kontrollgruppen-Bindings (`Strg + 1..6`), Creep-Timing und Chatbefehle.
+- **Regeln & Befehle:** 60-Sekunden-Guide, Schnell-Tasten (`1–6`), Creep-Timing und alle Chatbefehle.
 
 ## Struktur
 ```text

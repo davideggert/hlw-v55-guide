@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23131217'/%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='3.5' fill='none' stroke='%23d6b25e' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Georgia,serif' font-size='11.5' font-weight='700' text-anchor='middle' fill='%23efd284'%3EHLW%3C/text%3E%3C/svg%3E">
   <meta name="description" content="Kompakte Referenz für Hero Line Wars RoC v5.5: alle 40 Helden, Team-Generator &amp; Synergie-Vorschläge, alle 30 Shop-Items, Bindings und 60-Sekunden-Guide.">
   <meta name="theme-color" content="#0b0b0e">
-  <link rel="stylesheet" href="css/style.css?v=82e58eb6">
+  <link rel="stylesheet" href="css/style.css?v=23085ec9">
 </head>
 <body>
   <header class="site-header">
@@ -67,10 +67,10 @@
 
           <div class="dd-wrap">
             <button class="dd-btn" type="button" data-dd-trigger="diff" aria-expanded="false">
-              <span id="dd-label-diff">Stufe</span><span class="dd-caret">▾</span>
+              <span id="dd-label-diff">Schwierigkeit</span><span class="dd-caret">▾</span>
             </button>
             <div class="dd-menu" data-dd-menu="diff" role="menu">
-              <button class="dd-item active" type="button" data-diff-set="ALL">Alle Stufen</button>
+              <button class="dd-item active" type="button" data-diff-set="ALL">Alle Schwierigkeiten</button>
               <button class="dd-item" type="button" data-diff-set="1"><span class="diff-pip d1"></span>Einfach</button>
               <button class="dd-item" type="button" data-diff-set="2"><span class="diff-pip d2"></span>Mittel</button>
               <button class="dd-item" type="button" data-diff-set="3"><span class="diff-pip d3"></span>Schwer</button>
@@ -107,7 +107,7 @@
           <div class="gen-head">
             <div>
               <h2>🎲 Zufalls-Team würfeln</h2>
-              <p>Wähle eure Spieleranzahl und erlaubte Schwierigkeitsstufen – der Generator würfelt ein passendes, ausgewogenes Team. Einzelne Plätze lassen sich fixieren (🔒) oder separat neu würfeln (🔄).</p>
+              <p>Wähle eure Spieleranzahl und erlaubte Schwierigkeiten – der Generator würfelt ein passendes, ausgewogenes Team. Einzelne Plätze lassen sich fixieren (🔒) oder separat neu würfeln (🔄).</p>
             </div>
           </div>
 
@@ -121,8 +121,8 @@
               <button type="button" class="size-btn" data-tsize="5">5</button>
             </div>
 
-            <div class="gen-ctrl-block" role="group" aria-label="Erlaubte Schwierigkeitsstufen">
-              <span class="gen-lbl">Stufen</span>
+            <div class="gen-ctrl-block" role="group" aria-label="Erlaubte Schwierigkeiten">
+              <span class="gen-lbl">Schwierigkeit</span>
               <button type="button" class="diff-toggle-btn active" data-tdiff="1"><span class="diff-pip d1"></span>Einfach</button>
               <button type="button" class="diff-toggle-btn active" data-tdiff="2"><span class="diff-pip d2"></span>Mittel</button>
               <button type="button" class="diff-toggle-btn active" data-tdiff="3"><span class="diff-pip d3"></span>Schwer</button>
@@ -146,7 +146,7 @@
           <div class="combos-head">
             <div>
               <h2>Starke Team-Vorschläge &amp; Synergien</h2>
-              <p>Erprobte Kombinationen je Schwierigkeitsstufe (keine gemischten Stufen). Wähle eure Teamgröße und Stufe, klicke einen Helden für Details oder lade das Team oben in den Generator.</p>
+              <p>Erprobte Kombinationen je Schwierigkeit (keine gemischten Teams). Wähle eure Teamgröße und Schwierigkeit, klicke einen Helden für Details oder lade das Team oben in den Generator.</p>
             </div>
           </div>
           <div class="combos-filters">
@@ -160,8 +160,8 @@
                 <button type="button" class="filter-btn" data-csize="5">5er</button>
               </div>
             </div>
-            <div class="gen-ctrl-block" role="group" aria-label="Schwierigkeitsstufe filtern">
-              <span class="gen-lbl">Stufe</span>
+            <div class="gen-ctrl-block" role="group" aria-label="Schwierigkeit filtern">
+              <span class="gen-lbl">Schwierigkeit</span>
               <div class="filter-group">
                 <button type="button" class="filter-btn active" data-cdiff="ALL">Alle</button>
                 <button type="button" class="filter-btn" data-cdiff="1"><span class="diff-pip d1"></span>Einfach</button>
@@ -239,7 +239,7 @@
       <div class="rules-page">
         <div class="rules-intro">
           <h2>So funktioniert Hero Line Wars – in 60 Sekunden</h2>
-          <p>Alles, was man für die erste Runde wissen muss: Spielprinzip, Kontrollgruppen-Bindings am Spielstart, Creep-Timings und Chatbefehle.</p>
+          <p>Alles, was man für die erste Runde wissen muss: Spielprinzip, Schnell-Tasten am Spielstart, Creep-Timings und Chatbefehle.</p>
         </div>
 
         <div class="steps-grid">
@@ -265,70 +265,68 @@
           </article>
         </div>
 
-        <!-- NEW: WC3 Bindings / Kontrollgruppen am Spielbeginn -->
+        <!-- Schnell-Tasten (Option 3C: Kompakter 2-Spalten-Spickzettel) -->
         <article class="rule-card">
           <div class="rule-card-head">
-            <h2>⌨️ Pflicht am Spielstart: Bindings (Kontrollgruppen)</h2>
-            <span class="rule-card-sub">Der größte Gamechanger in Warcraft 3 – Creeps senden &amp; einkaufen, ohne von der Lane wegzuscrollen</span>
+            <h2>Schnell-Tasten am Spielstart (1–6)</h2>
+            <span class="rule-card-sub">Creeps senden &amp; Items kaufen, ohne von deiner Lane wegzuscrollen</span>
           </div>
 
-          <div class="bind-howto">
-            <div class="bind-step">
-              <strong>1. Belegen: <code>Strg + Zahl</code></strong>
-              Held oder Gebäude anklicken und z. B. <code>Strg + 2</code> drücken. Die Auswahl ist ab sofort gespeichert.
+          <div class="cheat-2">
+            <div class="cheat-left">
+              <h3>So geht’s in 10 Sekunden</h3>
+              <ol>
+                <li>Held oder Gebäude anklicken und <strong><code>Strg + Zahl</code></strong> drücken (z. B. Creep-Gebäude auf <code>2</code>).</li>
+                <li>Im Spiel <strong>1× die Zahl</strong> drücken → die Kamera bleibt auf deiner Lane, unten rechts öffnet sich sofort das Menü zum Kaufen oder Senden.</li>
+                <li><strong>2× schnell</strong> drücken → die Kamera springt sofort zu diesem Gebäude oder deinem Helden.</li>
+              </ol>
+              <div class="cheat-tip">
+                <strong>Tipp:</strong> Nach jedem Gebäude-Upgrade (Tier 2 für 30.000 G / Tier 3 für 100.000 G) entsteht ein neues Gebäude – kurz mit <code>Strg + 2</code> neu speichern!
+              </div>
             </div>
-            <div class="bind-step">
-              <strong>2. Blind bedienen: <code>1× Zahl</code></strong>
-              Wählt das Gebäude aus, während deine <strong>Kamera auf deiner Lane bleibt</strong> – du kannst blind Creeps senden oder Items kaufen!
-            </div>
-            <div class="bind-step">
-              <strong>3. Hinspringen: <code>2× Zahl</code></strong>
-              Zweimal schnell tippen zentriert die Kamera sofort auf deinen Helden oder das gebundene Gebäude.
-            </div>
-          </div>
 
-          <div class="bind-keys-grid">
-            <div class="bind-key-card primary">
-              <span class="keycap">1</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">Dein Held (oder <code>F1</code>)</span>
-                <span class="bind-key-desc">Sofort zurück zur Heldensteuerung, wenn du gerade Creeps geschickt oder eingekauft hast.</span>
-              </div>
-            </div>
-            <div class="bind-key-card primary">
-              <span class="keycap">2</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">Creep-Gebäude ★ Wichtigste Taste!</span>
-                <span class="bind-key-desc">Zwischen den Wellen einfach <code>2</code> + Creep-Hotkey drücken. Nach Upgrade auf Tier 2/3 kurz mit <code>Strg + 2</code> neu binden!</span>
-              </div>
-            </div>
-            <div class="bind-key-card">
-              <span class="keycap">3</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">Hero Monsters (falls aktiv)</span>
-                <span class="bind-key-desc">Schneller Zugriff auf Finisher-Bosse, ohne erst hochscrollen zu müssen.</span>
-              </div>
-            </div>
-            <div class="bind-key-card">
-              <span class="keycap">4</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">🔮 Magical Artifacts (Shop oben)</span>
-                <span class="bind-key-desc">Fernkauf für Wings, Mana-Items, Fury Claws &amp; Endgame-Auren – Items landen direkt im Kreis.</span>
-              </div>
-            </div>
-            <div class="bind-key-card">
-              <span class="keycap">5</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">⚔️ Armory (Shop Mitte)</span>
-                <span class="bind-key-desc">Fernkauf für Waffen, Rüstungen, Schilde &amp; Endgame-Waffen während die Welle läuft.</span>
-              </div>
-            </div>
-            <div class="bind-key-card">
-              <span class="keycap">6</span>
-              <div class="bind-key-body">
-                <span class="bind-key-title">🧪 Potion Shop (Shop unten)</span>
-                <span class="bind-key-desc">Schnell Tränke nachkaufen (z. B. Antimagic, Vampiric oder Metamorphines) und per Wings abholen.</span>
-              </div>
+            <div class="table-scroll">
+              <table class="data-table" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+                <thead>
+                  <tr>
+                    <th>Taste</th>
+                    <th>Belegung</th>
+                    <th>Nutzen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="key-highlight">
+                    <td><code>1</code></td>
+                    <td><strong>Dein Held</strong> (oder <code>F1</code>)</td>
+                    <td>Sofort zurück zur Heldensteuerung</td>
+                  </tr>
+                  <tr class="key-highlight">
+                    <td><code>2</code></td>
+                    <td><strong>Creep-Gebäude</strong></td>
+                    <td>Creeps schicken, ohne wegzuscrollen</td>
+                  </tr>
+                  <tr>
+                    <td><code>3</code></td>
+                    <td>Hero Monsters</td>
+                    <td>Finisher-Bosse schnell senden</td>
+                  </tr>
+                  <tr>
+                    <td><code>4</code></td>
+                    <td>Shop oben (Magical Artifacts)</td>
+                    <td>Wings, Sobi-Mask, Fury Claws, Heart, Circlet</td>
+                  </tr>
+                  <tr>
+                    <td><code>5</code></td>
+                    <td>Shop Mitte (Armory)</td>
+                    <td>Waffen, Rüstungen, Shield of Honor</td>
+                  </tr>
+                  <tr>
+                    <td><code>6</code></td>
+                    <td>Shop unten (Potion Shop)</td>
+                    <td>Tränke nachkaufen &amp; per Wings abholen</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </article>
@@ -371,17 +369,18 @@
 
         <article class="rule-card">
           <div class="rule-card-head">
-            <h2>Die 4 wichtigsten Chatbefehle</h2>
+            <h2>Chatbefehle</h2>
             <span class="rule-card-sub">Direkt im Spielchat eintippen</span>
           </div>
+
           <div class="cmd-quick-grid">
             <div class="cmd-quick-card">
               <code>-cam 3</code>
-              <span>Zoomt die Kamera weit raus – am besten <strong>sofort zum Spielstart</strong> eingeben!</span>
+              <span>Zoomt die Kamera weit raus – am besten <strong>sofort zum Spielstart</strong> eingeben.</span>
             </div>
             <div class="cmd-quick-card">
-              <code>-str max</code>
-              <span>Steckt Gold in dein Hauptattribut (<code>-str</code> / <code>-agi</code> / <code>-int</code>, je 100 G).</span>
+              <code>-str</code> / <code>-agi</code> / <code>-int</code>
+              <span>Steckt Gold in dein Hauptattribut (je 100 G, z. B. <code>-str max</code>).</span>
             </div>
             <div class="cmd-quick-card">
               <code>-u</code>
@@ -392,94 +391,42 @@
               <span>Lässt deinen Helden neu spawnen, falls er irgendwo auf der Karte feststeckt.</span>
             </div>
           </div>
+
+          <div class="cmd-more-grid">
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td style="width:130px;"><code>-lvl &lt;x|max&gt;</code></td>
+                  <td>Kauft Heldenlevel für je <strong>20.000 Gold</strong> (bis Level 120).</td>
+                </tr>
+                <tr>
+                  <td><code>-random</code></td>
+                  <td>Wählt einen Zufallshelden (startet direkt auf Level 2).</td>
+                </tr>
+                <tr>
+                  <td><code>-repick</code></td>
+                  <td>Einmaliger Heldenwechsel, falls du mit dem Pick unzufrieden bist.</td>
+                </tr>
+              </tbody>
+            </table>
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td style="width:130px;"><code>-switch &lt;1-5&gt;</code></td>
+                  <td>Fragt einen Helden-Tausch mit einem Teammitglied an.</td>
+                </tr>
+                <tr>
+                  <td><code>-i</code> / <code>-gm</code></td>
+                  <td>Zeigt oder versteckt das Leaderboard (<code>-i</code>) bzw. den Spielmodus (<code>-gm</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>-weather &lt;typ&gt;</code></td>
+                  <td>Lokales Wetter: <code>snow</code>, <code>rain</code>, <code>moon</code>, <code>wind</code>, <code>off</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </article>
-
-        <div class="rules-grid-2">
-          <article class="rule-card">
-            <div class="rule-card-head">
-              <h2>Weitere Spieler-Befehle</h2>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Befehl</th>
-                    <th>Was passiert?</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>-lvl &lt;x|max&gt;</code></td>
-                    <td>Kauft Heldenlevel für je <strong>20.000 Gold</strong> (bis Level 120).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-random</code></td>
-                    <td>Wählt einen Zufallshelden (startet auf Level 2, wenn <code>-nl</code> aus).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-repick</code></td>
-                    <td>Einmaliger Heldenwechsel, falls du mit dem Pick unzufrieden bist.</td>
-                  </tr>
-                  <tr>
-                    <td><code>-switch &lt;1-5&gt;</code></td>
-                    <td>Fragt einen Helden-Tausch mit einem Teammitglied an.</td>
-                  </tr>
-                  <tr>
-                    <td><code>-i</code> / <code>-gm</code></td>
-                    <td>Zeigt/versteckt das Leaderboard (<code>-i</code>) bzw. den Spielmodus (<code>-gm</code>).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-weather &lt;typ&gt;</code></td>
-                    <td>Lokales Wetter: <code>snow</code>, <code>rain</code>, <code>moon</code>, <code>wind</code>, <code>off</code>.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-
-          <article class="rule-card">
-            <div class="rule-card-head">
-              <h2>Host-Modi (erste 20 Sekunden)</h2>
-              <span class="rule-card-sub">Spieler 3 (Türkis) · kombinierbar, z. B. <code>-arstnk</code></span>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Kürzel</th>
-                    <th>Bedeutung</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>-</code></td>
-                    <td><strong>Normal Game</strong> – Standardspiel ohne Einschränkungen.</td>
-                  </tr>
-                  <tr>
-                    <td><code>-ar</code> / <code>-st</code></td>
-                    <td><strong>Allrandom</strong> (alle zufällig) / <strong>Same Teams</strong> (identische Helden).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-nk</code> / <code>-nh</code></td>
-                    <td><strong>No Killer Creeps</strong> (kein Avatar/Doom) / <strong>No Hero Monsters</strong>.</td>
-                  </tr>
-                  <tr>
-                    <td><code>-tu</code></td>
-                    <td><strong>Team Upgrades</strong> – nur Upgrades der eigenen Seite (Good/Bad).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-ns</code> / <code>-na</code></td>
-                    <td><strong>No Shrine</strong> (keine Schreine) / <strong>No Auras</strong> (keine Creep-Auren).</td>
-                  </tr>
-                  <tr>
-                    <td><code>-nu</code> / <code>-nl</code> / <code>-nb</code></td>
-                    <td>Kein Tier-3-Bonus (<code>-nu</code>), kein Random-Lvl-2 (<code>-nl</code>), kein T1-HP-Bonus (<code>-nb</code>).</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-        </div>
       </div>
     </section>
   </main>
@@ -495,7 +442,7 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=222d7f3d" defer></script>
-  <script src="js/app.js?v=64604aaa" defer></script>
+  <script src="js/data.js?v=003cdf0d" defer></script>
+  <script src="js/app.js?v=dedd6eba" defer></script>
 </body>
 </html>

@@ -291,24 +291,48 @@ function renderHeroList() {
   `).join("");
 }
 
-function renderBuildRow(label, itemIds) {
+const SHOP_SHORT = {
+  top: "Oben · Artifacts",
+  middle: "Mitte · Armory",
+  bottom: "Unten · Potions"
+};
+
+function formatCostShort(it) {
+  if (it.cost >= 100000) return `${Math.round(it.cost / 1000)}k G`;
+  if (it.cost >= 10000) return `${Math.round(it.cost / 1000)}k G`;
+  if (it.cost === 4000) return "4k G";
+  if (it.cost === 6000) return "6k G";
+  if (it.cost === 2000) return "2k G";
+  if (it.cost === 1000) return "1k G";
+  return it.costLabel;
+}
+
+function renderBuildColumn(phaseKey, title, sub, itemIds, noteText) {
   return `
-    <div class="build-row">
-      <span class="build-phase-lbl">${label}</span>
-      <div class="build-chips">
+    <div class="build-col">
+      <div class="build-col-head ${phaseKey}">
+        <span class="build-col-phase">${title}</span>
+        <span class="build-col-sub">${sub}</span>
+      </div>
+      <div class="build-col-list">
         ${itemIds.map(id => {
           const it = itemById.get(id);
           if (!it) return "";
           const shop = SHOP_META[it.shop];
           const tip = `${it.name} (${it.costLabel}) · ${shop.name} (${shop.pos}) – ${it.effect}`;
           return `
-            <button type="button" class="build-chip" data-jump-item="${it.id}" title="${escapeHtml(tip)}">
-              ${it.icon ? `<img src="${it.icon}" alt="" width="20" height="20">` : ""}
-              <span>${escapeHtml(it.name)}</span>
+            <button type="button" class="build-item-card" data-jump-item="${it.id}" title="${escapeHtml(tip)}">
+              <span class="build-item-top">
+                ${it.icon ? `<img src="${it.icon}" alt="" width="24" height="24">` : ""}
+                <span class="build-item-cost">${escapeHtml(formatCostShort(it))}</span>
+              </span>
+              <span class="build-item-name">${escapeHtml(it.name)}</span>
+              <span class="build-item-shop">${renderShopSvg(it.shop, 9)}<span>${escapeHtml(SHOP_SHORT[it.shop])}</span></span>
             </button>
           `;
         }).join("")}
       </div>
+      ${noteText ? `<div class="build-col-note">${escapeHtml(noteText)}</div>` : ""}
     </div>
   `;
 }
@@ -355,10 +379,15 @@ function buildDetailHtml(hero) {
       </div>
 
       <div class="build-section">
-        <div class="section-eyebrow">Empfohlene Items (Klick öffnet Shop-Infos)</div>
-        ${renderBuildRow("Early", hero.builds.early)}
-        ${renderBuildRow("Mid", hero.builds.mid)}
-        ${renderBuildRow("Endgame", hero.builds.endgame)}
+        <div class="build-section-head">
+          <span class="section-eyebrow" style="margin:0;">Empfohlene Items</span>
+          <span class="build-section-hint">Klick öffnet Shop-Infos</span>
+        </div>
+        <div class="build-cols-grid">
+          ${renderBuildColumn("early", "Early", "Start · 4 Slots", hero.builds.early, "2 Slots frei für Tränke")}
+          ${renderBuildColumn("mid", "Mid", "Tier 2 · 4 Slots", hero.builds.mid, "Ersetzt Early-Items")}
+          ${renderBuildColumn("endgame", "Endgame", "Volles 6-Slot-Build", hero.builds.endgame, "")}
+        </div>
       </div>
 
       <div class="tips-section">
@@ -412,7 +441,7 @@ function syncHeroFilterUI() {
   if (diffTrig && ddLabelDiff) {
     if (state.diff === "ALL") {
       diffTrig.classList.remove("active");
-      ddLabelDiff.textContent = "Stufe";
+      ddLabelDiff.textContent = "Schwierigkeit";
     } else {
       diffTrig.classList.add("active");
       ddLabelDiff.innerHTML = `<span class="diff-pip d${state.diff}" style="vertical-align:middle;margin-right:4px;"></span>${DIFF_LABELS[state.diff]}`;
@@ -603,7 +632,7 @@ function renderTeamsTab() {
   } else if (state.teamSize < 4 && missingRoles.length > 0) {
     hintText = `Bei ${state.teamSize} Spielern normal: ${missingRoles.join(" / ")} nicht separat besetzt – über Items (z. B. Forbidden Circlet / Dragonskin) leicht ausgleichbar.`;
   } else if (missingRoles.length > 0) {
-    hintText = `Hinweis: Aktuell fehlt noch ${missingRoles.join(", ")} (evtl. wegen gewählter Schwierigkeitsstufen oder fixierter Slots).`;
+    hintText = `Hinweis: Aktuell fehlt noch ${missingRoles.join(", ")} (evtl. wegen gewählter Schwierigkeit oder fixierter Slots).`;
   }
 
   genEvalEl.innerHTML = `
