@@ -68,9 +68,14 @@ const tabPanels = {
 const searchInput = document.getElementById("hero-search");
 const searchClear = document.getElementById("search-clear");
 const groupBtns = document.querySelectorAll("[data-group]");
-const roleBtns = document.querySelectorAll("[data-role]");
-const rangeBtns = document.querySelectorAll("[data-range]");
-const diffBtns = document.querySelectorAll("[data-diff]");
+const roleToggleBtns = document.querySelectorAll("[data-role-toggle]");
+const ddTriggers = document.querySelectorAll("[data-dd-trigger]");
+const ddMenus = document.querySelectorAll("[data-dd-menu]");
+const ddDiffSetBtns = document.querySelectorAll("[data-diff-set]");
+const ddRangeSetBtns = document.querySelectorAll("[data-range-set]");
+const ddLabelDiff = document.getElementById("dd-label-diff");
+const ddLabelRange = document.getElementById("dd-label-range");
+const heroResetBtn = document.getElementById("hero-reset-btn");
 const resultCount = document.getElementById("result-count");
 const heroListCol = document.getElementById("hero-list-col");
 const heroDetailCol = document.getElementById("hero-detail-col");
@@ -130,8 +135,8 @@ function renderTavernSvg(tavKey, size = 14) {
     { k: "br", x: 9, y: 9 }
   ];
   return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-label="${escapeHtml(t.name)}" style="display:block;flex-shrink:0;">
-    ${cells.map(c => `<rect x="${c.x}" y="${c.y}" width="6" height="6" rx="1.2" fill="${c.k === tavKey ? "#4a90d9" : "#2d3344"}"/>`).join("")}
-    <circle cx="8" cy="8" r="1.35" fill="#0d0f13"/>
+    ${cells.map(c => `<rect x="${c.x}" y="${c.y}" width="6" height="6" rx="1.2" fill="${c.k === tavKey ? "#d6b25e" : "#332b20"}"/>`).join("")}
+    <circle cx="8" cy="8" r="1.35" fill="#0b0b0e"/>
   </svg>`;
 }
 
@@ -139,7 +144,7 @@ function renderShopSvg(shopKey, size = 14) {
   const s = SHOP_META[shopKey];
   const rows = [{ k: "top", y: 1 }, { k: "middle", y: 6 }, { k: "bottom", y: 11 }];
   return `<svg width="${size}" height="${size}" viewBox="0 0 14 16" aria-label="${escapeHtml(s.name)} (${s.pos})" style="display:block;flex-shrink:0;">
-    ${rows.map(r => `<rect x="1" y="${r.y}" width="12" height="4" rx="1" fill="${r.k === shopKey ? "#4a90d9" : "#2d3344"}"/>`).join("")}
+    ${rows.map(r => `<rect x="1" y="${r.y}" width="12" height="4" rx="1" fill="${r.k === shopKey ? "#d6b25e" : "#332b20"}"/>`).join("")}
   </svg>`;
 }
 
@@ -186,6 +191,7 @@ function openHeroFromAnywhere(heroId) {
   state.diff = "ALL";
   searchInput.value = "";
   searchClear.classList.remove("visible");
+  closeAllDropdowns();
   syncHeroFilterUI();
   renderHeroList();
   renderDetail();
@@ -221,7 +227,8 @@ function matchesHeroFilter(hero) {
 
 function renderHeroList() {
   const filtered = HEROES.filter(matchesHeroFilter);
-  resultCount.textContent = `${filtered.length} / ${HEROES.length} Helden`;
+  const hasHeroFilter = state.search.length > 0 || state.role !== "ALL" || state.range !== "ALL" || state.diff !== "ALL";
+  resultCount.textContent = hasHeroFilter ? `${filtered.length} / ${HEROES.length}` : `${HEROES.length} Helden`;
 
   if (filtered.length === 0) {
     heroListCol.innerHTML = `<div class="empty-state">Keine Helden für die aktuelle Filterauswahl gefunden.</div>`;
@@ -390,11 +397,41 @@ function renderDetail() {
   if (detailModal.classList.contains("open")) modalDetailBody.innerHTML = html;
 }
 
+function closeAllDropdowns() {
+  ddMenus.forEach(m => m.classList.remove("open"));
+  ddTriggers.forEach(t => { t.classList.remove("open"); t.setAttribute("aria-expanded", "false"); });
+}
+
 function syncHeroFilterUI() {
   groupBtns.forEach(b => b.classList.toggle("active", b.dataset.group === state.groupBy));
-  roleBtns.forEach(b => b.classList.toggle("active", b.dataset.role === state.role));
-  rangeBtns.forEach(b => b.classList.toggle("active", b.dataset.range === state.range));
-  diffBtns.forEach(b => b.classList.toggle("active", b.dataset.diff === state.diff));
+  roleToggleBtns.forEach(b => b.classList.toggle("active", b.dataset.roleToggle === state.role));
+  ddDiffSetBtns.forEach(b => b.classList.toggle("active", b.dataset.diffSet === state.diff));
+  ddRangeSetBtns.forEach(b => b.classList.toggle("active", b.dataset.rangeSet === state.range));
+
+  const diffTrig = document.querySelector('[data-dd-trigger="diff"]');
+  if (diffTrig && ddLabelDiff) {
+    if (state.diff === "ALL") {
+      diffTrig.classList.remove("active");
+      ddLabelDiff.textContent = "Stufe";
+    } else {
+      diffTrig.classList.add("active");
+      ddLabelDiff.innerHTML = `<span class="diff-pip d${state.diff}" style="vertical-align:middle;margin-right:4px;"></span>${DIFF_LABELS[state.diff]}`;
+    }
+  }
+
+  const rangeTrig = document.querySelector('[data-dd-trigger="range"]');
+  if (rangeTrig && ddLabelRange) {
+    if (state.range === "ALL") {
+      rangeTrig.classList.remove("active");
+      ddLabelRange.textContent = "Typ";
+    } else {
+      rangeTrig.classList.add("active");
+      ddLabelRange.textContent = state.range === "melee" ? "Nahkampf" : "Fernkampf";
+    }
+  }
+
+  const hasFilter = state.search.length > 0 || state.role !== "ALL" || state.range !== "ALL" || state.diff !== "ALL";
+  if (heroResetBtn) heroResetBtn.classList.toggle("visible", hasFilter);
 }
 
 /* ---------------- TAB 2: TEAMS GENERATOR & COMBOS ---------------- */
@@ -760,17 +797,65 @@ tabBtns.forEach(btn => btn.addEventListener("click", () => { setTab(btn.dataset.
 searchInput.addEventListener("input", () => {
   state.search = searchInput.value.trim();
   searchClear.classList.toggle("visible", state.search.length > 0);
+  syncHeroFilterUI();
   renderHeroList();
 });
 searchClear.addEventListener("click", () => {
   searchInput.value = ""; state.search = ""; searchClear.classList.remove("visible");
+  syncHeroFilterUI();
   renderHeroList(); searchInput.focus();
 });
 
 groupBtns.forEach(b => b.addEventListener("click", () => { state.groupBy = b.dataset.group; syncHeroFilterUI(); renderHeroList(); }));
-roleBtns.forEach(b => b.addEventListener("click", () => { state.role = b.dataset.role; syncHeroFilterUI(); renderHeroList(); }));
-rangeBtns.forEach(b => b.addEventListener("click", () => { state.range = b.dataset.range; syncHeroFilterUI(); renderHeroList(); }));
-diffBtns.forEach(b => b.addEventListener("click", () => { state.diff = b.dataset.diff; syncHeroFilterUI(); renderHeroList(); }));
+roleToggleBtns.forEach(b => b.addEventListener("click", () => {
+  const r = b.dataset.roleToggle;
+  state.role = state.role === r ? "ALL" : r;
+  syncHeroFilterUI();
+  renderHeroList();
+}));
+
+ddTriggers.forEach(trig => {
+  trig.addEventListener("click", e => {
+    e.stopPropagation();
+    const key = trig.dataset.ddTrigger;
+    const menu = document.querySelector(`[data-dd-menu="${key}"]`);
+    const isOpen = menu.classList.contains("open");
+    closeAllDropdowns();
+    if (!isOpen) {
+      menu.classList.add("open");
+      trig.classList.add("open");
+      trig.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
+ddDiffSetBtns.forEach(b => b.addEventListener("click", () => {
+  state.diff = b.dataset.diffSet;
+  closeAllDropdowns();
+  syncHeroFilterUI();
+  renderHeroList();
+}));
+
+ddRangeSetBtns.forEach(b => b.addEventListener("click", () => {
+  state.range = b.dataset.rangeSet;
+  closeAllDropdowns();
+  syncHeroFilterUI();
+  renderHeroList();
+}));
+
+if (heroResetBtn) {
+  heroResetBtn.addEventListener("click", () => {
+    state.search = ""; state.role = "ALL"; state.range = "ALL"; state.diff = "ALL";
+    searchInput.value = ""; searchClear.classList.remove("visible");
+    closeAllDropdowns();
+    syncHeroFilterUI();
+    renderHeroList();
+  });
+}
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".dd-wrap")) closeAllDropdowns();
+});
 
 heroListCol.addEventListener("click", e => {
   const tile = e.target.closest("[data-hero-id]");
@@ -872,7 +957,7 @@ itemPhaseBtns.forEach(b => b.addEventListener("click", () => { state.itemPhase =
 
 modalCloseBtn.addEventListener("click", closeModal);
 detailModal.addEventListener("click", e => { if (e.target === detailModal) closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && detailModal.classList.contains("open")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAllDropdowns(); if (detailModal.classList.contains("open")) closeModal(); } });
 
 // Initial render
 syncHeroFilterUI();

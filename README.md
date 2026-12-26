@@ -11,7 +11,8 @@ Statische Web-App für **Warcraft III: Hero Line Wars RoC v5.5** (optimiert für
 ## Struktur
 ```text
 ├── index.html          # Einstiegspunkt mit automatischem Cache-Busting (?v=...)
-├── css/style.css       # Stylesheet
+├── css/style.css       # Stylesheet (Option A: Hauptmenü-Gold)
+├── fonts/              # Selbstgehostete WOFF2-Fonts (Cinzel & Inter)
 ├── js/data.js          # Helden-, Item- & Team-Daten
 ├── js/app.js           # UI-, Filter- & Generator-Logik
 ├── images/
