@@ -258,36 +258,61 @@
           </div>
         </div>
 
-        <div class="filter-bar">
-          <div class="search-wrap">
-            <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="item-search" class="search-input" type="search" placeholder="Item oder Effekt suchen…" autocomplete="off">
-            <button id="item-search-clear" class="search-clear" type="button" aria-label="Suche leeren">&times;</button>
+        <div class="hero-filter-bar" role="region" aria-label="Item-Filter">
+          <div class="hero-filter-row">
+            <div class="search-wrap">
+              <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="item-search" class="search-input" type="search" placeholder="Item oder Effekt suchen…" autocomplete="off" aria-label="Item oder Effekt suchen">
+              <button id="item-search-clear" class="search-clear" type="button" aria-label="Suche leeren">&times;</button>
+            </div>
+            <button id="item-reset-btn" class="reset-btn" type="button">&times; Filter zurücksetzen</button>
+            <div class="hero-filter-spacer"></div>
+            <div id="item-count" class="result-count">30 Items</div>
+            <div class="dd-wrap">
+              <button class="dd-btn" type="button" data-dd-trigger="item-sort" aria-expanded="false">
+                <span class="dd-k">Sortierung:</span>
+                <span class="dd-v" id="dd-label-item-sort">Phase</span>
+                <span class="dd-caret">▾</span>
+              </button>
+              <div class="dd-menu align-right" data-dd-menu="item-sort" role="menu">
+                <button class="dd-item active" type="button" data-item-sort="phase">
+                  <span>Phase</span>
+                  <span class="dd-item-sub">Early → Mid → Endgame</span>
+                </button>
+                <button class="dd-item" type="button" data-item-sort="role">
+                  <span>Rolle</span>
+                  <span class="dd-item-sub">Tank · AoE · DPS · Support</span>
+                </button>
+                <button class="dd-item" type="button" data-item-sort="cost">
+                  <span>Preis</span>
+                  <span class="dd-item-sub">Günstig → Teuer</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="view-toggle" role="group" aria-label="Item-Gruppierung">
-            <button class="view-btn active" type="button" data-igroup="shop">Nach Shop</button>
-            <button class="view-btn" type="button" data-igroup="phase">Nach Spielphase</button>
-          </div>
+          <div class="hero-filter-row">
+            <span class="filter-micro-lbl">Phase</span>
+            <div class="quiet-group" role="group" aria-label="Spielphase (Mehrfachauswahl)">
+              <button class="qpill" type="button" data-item-phase="early">Early</button>
+              <button class="qpill" type="button" data-item-phase="mid">Mid</button>
+              <button class="qpill" type="button" data-item-phase="endgame">Endgame</button>
+            </div>
 
-          <div class="filter-group" role="group" aria-label="Shop-Filter">
-            <span class="filter-label">Shop</span>
-            <button class="filter-btn active" type="button" data-ishop="ALL">Alle</button>
-            <button class="filter-btn" type="button" data-ishop="top">🔮 Magical Artifacts</button>
-            <button class="filter-btn" type="button" data-ishop="middle">⚔️ Armory</button>
-            <button class="filter-btn" type="button" data-ishop="bottom">🧪 Potion Shop</button>
-          </div>
+            <span class="vsep" aria-hidden="true"></span>
 
-          <div class="filter-group" role="group" aria-label="Phasen-Filter">
-            <span class="filter-label">Phase</span>
-            <button class="filter-btn active" type="button" data-iphase="ALL">Alle</button>
-            <button class="filter-btn" type="button" data-iphase="early">Early</button>
-            <button class="filter-btn" type="button" data-iphase="mid">Mid</button>
-            <button class="filter-btn" type="button" data-iphase="endgame">Endgame</button>
-            <button class="filter-btn" type="button" data-iphase="potion">Tränke</button>
-          </div>
+            <span class="filter-micro-lbl">Rolle</span>
+            <div class="quiet-group" role="group" aria-label="Rolle des Helden (Mehrfachauswahl)">
+              <button class="qpill" type="button" data-item-role="Tank" data-tip="Tank">🛡️ Tank</button>
+              <button class="qpill" type="button" data-item-role="AoE" data-tip="AoE">💥 AoE</button>
+              <button class="qpill" type="button" data-item-role="DPS" data-tip="DPS">🎯 DPS</button>
+              <button class="qpill" type="button" data-item-role="Support" data-tip="Support">✨ Support</button>
+            </div>
 
-          <div id="item-count" class="result-count">30 / 30 Items</div>
+            <span class="vsep" aria-hidden="true"></span>
+
+            <button class="qpill" type="button" data-item-phase="potion">🧪 Tränke</button>
+          </div>
         </div>
 
         <div id="items-list-container"></div>
@@ -508,7 +533,7 @@
     <div id="ft-body" class="floating-tip-body"></div>
   </div>
 
-  <script src="js/data.js?v=003cdf0d" defer></script>
-  <script src="js/app.js?v=e487416e" defer></script>
+  <script src="js/data.js?v=65c65f8f" defer></script>
+  <script src="js/app.js?v=d80564b5" defer></script>
 </body>
 </html>

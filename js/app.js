@@ -87,12 +87,14 @@ const state = {
   poolSort: "diff",
   comboSizeFilter: "4",
   comboDiffFilter: "ALL",
-  // Items tab
-  itemGroupBy: "shop",
+  // Items tab (M2 style: Phase & Role multi-select + Sortierung)
+  itemGroupBy: "phase",
   itemSearch: "",
-  itemShop: "ALL",
-  itemPhase: "ALL"
+  itemPhases: new Set(),
+  itemRoles: new Set()
 };
+
+const ITEM_SORT_LABELS = { phase: "Phase", role: "Rolle", cost: "Preis" };
 
 const heroById = new Map(HEROES.map(h => [h.id, h]));
 const itemById = new Map(ITEMS.map(it => [it.id, it]));
@@ -145,12 +147,14 @@ const comboDiffBtns = document.querySelectorAll("[data-cdiff]");
 const combosCountEl = document.getElementById("combos-count");
 const combosGrid = document.getElementById("combos-grid");
 
-// Items tab refs
+// Items tab refs (M2 style)
 const itemSearchInput = document.getElementById("item-search");
 const itemSearchClear = document.getElementById("item-search-clear");
-const itemGroupBtns = document.querySelectorAll("[data-igroup]");
-const itemShopBtns = document.querySelectorAll("[data-ishop]");
-const itemPhaseBtns = document.querySelectorAll("[data-iphase]");
+const itemResetBtn = document.getElementById("item-reset-btn");
+const itemPhaseBtns = document.querySelectorAll("[data-item-phase]");
+const itemRoleBtns = document.querySelectorAll("[data-item-role]");
+const itemSortBtns = document.querySelectorAll("[data-item-sort]");
+const ddLabelItemSort = document.getElementById("dd-label-item-sort");
 const itemCountEl = document.getElementById("item-count");
 const itemsListContainer = document.getElementById("items-list-container");
 
@@ -345,9 +349,9 @@ function renderHeroList() {
 }
 
 const SHOP_SHORT = {
-  top: "Oben · Artifacts",
-  middle: "Mitte · Armory",
-  bottom: "Unten · Potions"
+  top: "🔮 Magical Artifacts",
+  middle: "⚔️ Armory",
+  bottom: "🧪 Potion Shop"
 };
 
 function formatCostShort(it) {
@@ -816,13 +820,14 @@ function renderCombos() {
 
 /* ---------------- TAB 3: ITEMS ---------------- */
 function matchesItemFilter(item) {
-  if (state.itemShop !== "ALL" && item.shop !== state.itemShop) return false;
-  if (state.itemPhase !== "ALL" && item.phase !== state.itemPhase) return false;
+  if (state.itemPhases.size > 0 && !state.itemPhases.has(item.phase)) return false;
+  if (state.itemRoles.size > 0 && !(item.roles || []).some(r => state.itemRoles.has(r))) return false;
   if (state.itemSearch) {
     const q = state.itemSearch.toLowerCase();
     const hay = [
       item.name, item.costLabel, item.effect, item.forWhom,
-      SHOP_META[item.shop].name, PHASE_META[item.phase].label
+      SHOP_META[item.shop].name, PHASE_META[item.phase].label,
+      ...(item.roles || [])
     ].join(" ").toLowerCase();
     if (!hay.includes(q)) return false;
   }
@@ -831,7 +836,8 @@ function matchesItemFilter(item) {
 
 function renderItemsList() {
   const filtered = ITEMS.filter(matchesItemFilter);
-  itemCountEl.textContent = `${filtered.length} / ${ITEMS.length} Items`;
+  const hasFilter = state.itemSearch.length > 0 || state.itemPhases.size > 0 || state.itemRoles.size > 0;
+  itemCountEl.textContent = hasFilter ? `${filtered.length} / ${ITEMS.length} Items` : `${ITEMS.length} Items`;
 
   if (filtered.length === 0) {
     itemsListContainer.innerHTML = `<div class="empty-state">Keine Items für die aktuelle Filterauswahl gefunden.</div>`;
@@ -839,18 +845,30 @@ function renderItemsList() {
   }
 
   let groups = [];
-  if (state.itemGroupBy === "shop") {
-    groups = ["top", "middle", "bottom"].map(k => ({
-      icon: renderShopSvg(k, 14),
-      title: `${SHOP_META[k].emoji} ${SHOP_META[k].name} (${SHOP_META[k].pos})`,
-      items: filtered.filter(it => it.shop === k).sort((a, b) => a.cost - b.cost)
+  if (state.itemGroupBy === "phase") {
+    groups = [
+      { key: "early", icon: "", title: "Early Game" },
+      { key: "mid", icon: "", title: "Mid Game" },
+      { key: "endgame", icon: "", title: "Endgame" },
+      { key: "potion", icon: "<span>🧪</span>", title: "Notfall-Tränke" }
+    ].map(g => ({
+      icon: g.icon,
+      title: g.title,
+      items: filtered.filter(it => it.phase === g.key).sort((a, b) => a.cost - b.cost)
+    })).filter(g => g.items.length > 0);
+  } else if (state.itemGroupBy === "role") {
+    const activeRoles = state.itemRoles.size > 0 ? ["Tank", "AoE", "DPS", "Support"].filter(r => state.itemRoles.has(r)) : ["Tank", "AoE", "DPS", "Support"];
+    groups = activeRoles.map(r => ({
+      icon: `<span>${ROLE_META[r].emoji}</span>`,
+      title: ROLE_META[r].title,
+      items: filtered.filter(it => (it.roles || []).includes(r)).sort((a, b) => a.cost - b.cost)
     })).filter(g => g.items.length > 0);
   } else {
-    groups = ["early", "mid", "endgame", "potion"].map(p => ({
+    groups = [{
       icon: "",
-      title: PHASE_META[p].label,
-      items: filtered.filter(it => it.phase === p).sort((a, b) => a.cost - b.cost)
-    })).filter(g => g.items.length > 0);
+      title: "Alle Items nach Preis",
+      items: filtered.slice().sort((a, b) => a.cost - b.cost)
+    }];
   }
 
   itemsListContainer.innerHTML = groups.map(g => `
@@ -866,6 +884,7 @@ function renderItemsList() {
         ${g.items.map(it => {
           const s = SHOP_META[it.shop];
           const p = PHASE_META[it.phase];
+          const roleIcons = (it.roles || []).map(r => `<span data-tip="${r}" title="${escapeHtml(ROLE_META[r].title)}">${ROLE_META[r].emoji}</span>`).join(" ");
           return `
             <article id="item-card-${it.id}" class="item-card">
               <div class="item-card-icon">${renderIconInner(it)}</div>
@@ -877,9 +896,10 @@ function renderItemsList() {
                 <div class="item-card-meta">
                   <span class="shop-pill" title="Shop-Position rechts vom Portal: ${s.pos}">
                     ${renderShopSvg(it.shop, 11)}
-                    <span>${escapeHtml(s.name)} · ${s.pos}</span>
+                    <span>${s.emoji} ${escapeHtml(s.name)} (${s.pos})</span>
                   </span>
                   <span class="shop-pill">${escapeHtml(p.short)}</span>
+                  <span class="shop-pill">${roleIcons}</span>
                 </div>
                 <div class="item-card-effect">${escapeHtml(it.effect)}</div>
                 <div class="item-card-for">${escapeHtml(it.forWhom)}</div>
@@ -893,18 +913,22 @@ function renderItemsList() {
 }
 
 function syncItemFilterUI() {
-  itemGroupBtns.forEach(b => b.classList.toggle("active", b.dataset.igroup === state.itemGroupBy));
-  itemShopBtns.forEach(b => b.classList.toggle("active", b.dataset.ishop === state.itemShop));
-  itemPhaseBtns.forEach(b => b.classList.toggle("active", b.dataset.iphase === state.itemPhase));
+  itemPhaseBtns.forEach(b => b.classList.toggle("active", state.itemPhases.has(b.dataset.itemPhase)));
+  itemRoleBtns.forEach(b => b.classList.toggle("active", state.itemRoles.has(b.dataset.itemRole)));
+  itemSortBtns.forEach(b => b.classList.toggle("active", b.dataset.itemSort === state.itemGroupBy));
+  if (ddLabelItemSort) ddLabelItemSort.textContent = ITEM_SORT_LABELS[state.itemGroupBy] || "Phase";
+  const hasFilter = state.itemSearch.length > 0 || state.itemPhases.size > 0 || state.itemRoles.size > 0;
+  if (itemResetBtn) itemResetBtn.classList.toggle("visible", hasFilter);
 }
 
 function jumpToItem(itemId) {
   closeModal();
   state.itemSearch = "";
-  state.itemShop = "ALL";
-  state.itemPhase = "ALL";
+  state.itemPhases.clear();
+  state.itemRoles.clear();
   itemSearchInput.value = "";
   itemSearchClear.classList.remove("visible");
+  closeAllDropdowns();
   syncItemFilterUI();
   renderItemsList();
   setTab("items");
@@ -1198,19 +1222,48 @@ combosGrid.addEventListener("click", e => {
   if (openBtn) openHeroFromAnywhere(openBtn.dataset.openHero);
 });
 
-// Items tab events
+// Items tab events (M2 style)
 itemSearchInput.addEventListener("input", () => {
   state.itemSearch = itemSearchInput.value.trim();
   itemSearchClear.classList.toggle("visible", state.itemSearch.length > 0);
+  syncItemFilterUI();
   renderItemsList();
 });
 itemSearchClear.addEventListener("click", () => {
   itemSearchInput.value = ""; state.itemSearch = ""; itemSearchClear.classList.remove("visible");
+  syncItemFilterUI();
   renderItemsList(); itemSearchInput.focus();
 });
-itemGroupBtns.forEach(b => b.addEventListener("click", () => { state.itemGroupBy = b.dataset.igroup; syncItemFilterUI(); renderItemsList(); }));
-itemShopBtns.forEach(b => b.addEventListener("click", () => { state.itemShop = b.dataset.ishop; syncItemFilterUI(); renderItemsList(); }));
-itemPhaseBtns.forEach(b => b.addEventListener("click", () => { state.itemPhase = b.dataset.iphase; syncItemFilterUI(); renderItemsList(); }));
+itemPhaseBtns.forEach(b => b.addEventListener("click", () => {
+  const p = b.dataset.itemPhase;
+  if (state.itemPhases.has(p)) state.itemPhases.delete(p); else state.itemPhases.add(p);
+  syncItemFilterUI();
+  renderItemsList();
+}));
+itemRoleBtns.forEach(b => b.addEventListener("click", () => {
+  const r = b.dataset.itemRole;
+  if (state.itemRoles.has(r)) state.itemRoles.delete(r); else state.itemRoles.add(r);
+  syncItemFilterUI();
+  renderItemsList();
+}));
+itemSortBtns.forEach(b => b.addEventListener("click", () => {
+  state.itemGroupBy = b.dataset.itemSort;
+  closeAllDropdowns();
+  syncItemFilterUI();
+  renderItemsList();
+}));
+if (itemResetBtn) {
+  itemResetBtn.addEventListener("click", () => {
+    state.itemSearch = "";
+    state.itemPhases.clear();
+    state.itemRoles.clear();
+    itemSearchInput.value = "";
+    itemSearchClear.classList.remove("visible");
+    closeAllDropdowns();
+    syncItemFilterUI();
+    renderItemsList();
+  });
+}
 
 modalCloseBtn.addEventListener("click", closeModal);
 detailModal.addEventListener("click", e => { if (e.target === detailModal) closeModal(); });
