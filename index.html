@@ -7,34 +7,43 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23131217'/%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='3.5' fill='none' stroke='%23d6b25e' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Georgia,serif' font-size='11.5' font-weight='700' text-anchor='middle' fill='%23efd284'%3EHLW%3C/text%3E%3C/svg%3E">
   <meta name="description" content="Kompakte Referenz für Hero Line Wars RoC v5.5: alle 40 Helden, Team-Generator &amp; Synergie-Vorschläge, alle 30 Shop-Items, Bindings und 60-Sekunden-Guide.">
   <meta name="theme-color" content="#0b0b0e">
-  <link rel="stylesheet" href="css/style.css?v=33fc6362">
+  <link rel="stylesheet" href="css/style.css?v=d7036887">
 </head>
 <body>
   <header class="site-header">
-    <div class="site-brand">
-      <h1 class="site-title">Hero Line Wars</h1>
-      <span class="version-tag">v5.5</span>
-    </div>
-    <nav class="nav-tabs" aria-label="Hauptnavigation">
-      <button id="tab-btn-heroes" class="nav-tab active" type="button" data-tab="heroes">
-        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Helden</span>
-      </button>
-      <button id="tab-btn-teams" class="nav-tab" type="button" data-tab="teams">
-        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Teams</span>
-      </button>
-      <button id="tab-btn-items" class="nav-tab" type="button" data-tab="items">
-        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        <span>Items</span>
-      </button>
-      <button id="tab-btn-rules" class="nav-tab" type="button" data-tab="rules">
-        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Regeln &amp; Befehle</span>
-      </button>
-    </nav>
-    <div class="header-right">
-      <div class="header-meta">herolinewars.de</div>
+    <div class="site-header-inner">
+      <div class="site-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4.5 5.6V11.8C4.5 16.5 7.7 20.3 12 21.8C16.3 20.3 19.5 16.5 19.5 11.8V5.6L12 2.5Z" fill="rgba(214,178,94,0.12)" stroke="#d6b25e" stroke-width="1.6"/>
+            <path d="M8.5 15.5L15.5 8.5M15.5 15.5L8.5 8.5" stroke="#efd284" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M13.3 7.3L16.7 7.3L16.7 10.7" stroke="#efd284" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="1.4" fill="#d6b25e"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="site-title">Hero Line Wars</h1>
+          <span class="version-tag">RoC v5.5</span>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button id="tab-btn-heroes" class="nav-tab active" type="button" data-tab="heroes">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Helden</span>
+        </button>
+        <button id="tab-btn-teams" class="nav-tab" type="button" data-tab="teams">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Teams</span>
+        </button>
+        <button id="tab-btn-items" class="nav-tab" type="button" data-tab="items">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Items</span>
+        </button>
+        <button id="tab-btn-rules" class="nav-tab" type="button" data-tab="rules">
+          <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Guide</span>
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -126,8 +135,8 @@
 
               <span class="vsep" aria-hidden="true"></span>
 
-              <div class="gen-ctrl-block" role="group" aria-label="Würfel-Pool nach Schwierigkeit">
-                <span class="gen-lbl">Würfel-Pool</span>
+              <div class="gen-ctrl-block" role="group" aria-label="Schwierigkeit für Zufalls-Team">
+                <span class="gen-lbl">Schwierigkeit</span>
                 <button type="button" class="diff-toggle-btn active" data-tdiff="1"><span class="diff-pip d1"></span>Einfach</button>
                 <button type="button" class="diff-toggle-btn active" data-tdiff="2"><span class="diff-pip d2"></span>Mittel</button>
                 <button type="button" class="diff-toggle-btn active" data-tdiff="3"><span class="diff-pip d3"></span>Schwer</button>
@@ -143,11 +152,21 @@
             <div id="rolled-grid" class="rolled-grid"></div>
             <div id="gen-eval" class="gen-eval-strip"></div>
 
-            <!-- T1-C: Klickbare 40-Helden-Auswahl direkt unter den Slots -->
-            <div class="team-pool-box" aria-label="Manuelle Helden-Auswahl">
+            <div class="team-pool-toggle-row">
+              <button id="team-pool-toggle-btn" class="team-pool-open-btn" type="button" aria-expanded="false">
+                <span id="team-pool-toggle-lbl">Manuell aus 40 Helden wählen ▾</span>
+              </button>
+              <span class="gen-hint">Oder klicke auf „Held wechseln“ bei einem Spieler oben.</span>
+            </div>
+
+            <!-- T1-C: Aufklappbare 40-Helden-Auswahl (standardmäßig geschlossen) -->
+            <div id="team-pool-drawer" class="team-pool-box" aria-label="Manuelle Helden-Auswahl">
               <div class="team-pool-top">
                 <span id="team-pool-target" class="team-pool-target">Klicke einen Helden für: Spieler 1</span>
-                <span id="team-pool-count" class="team-pool-count">40 Helden</span>
+                <div style="display:inline-flex;align-items:center;gap:10px;">
+                  <span id="team-pool-count" class="team-pool-count">40 Helden</span>
+                  <button id="team-pool-close-btn" class="clear-team-btn" type="button" style="height:26px;padding:0 9px;">Fertig &times;</button>
+                </div>
               </div>
 
               <div class="team-pool-controls">
@@ -243,7 +262,7 @@
         <div class="shop-banner">
           <div class="shop-banner-text">
             <h2>Wo bekomme ich Items?</h2>
-            <p>Alle <strong>3 Shops</strong> stehen in beiden Lanes direkt <strong>rechts neben dem Circle of Power</strong> übereinander. Du kannst jederzeit aus der Ferne einkaufen – gekaufte Items landen im Kreis vor dem Shop. Ab 100.000 Gold gilt: <code>1 Holz = 100.000 Gold</code>.</p>
+            <p>Alle <strong>3 Shops</strong> stehen direkt <strong>rechts neben dem Kreis in deiner Basis</strong> übereinander – gekaufte Items landen im Kreis vor dem Shop (<code>1 Holz = 100.000 Gold</code>).<br><strong>Start-Tipp:</strong> Mit deinen 80 Start-Gold zuerst Creeps schicken – früh lohnen sich <strong>Sobi-Mask (200 G)</strong> &amp; <strong>Gargoyle's Wings (300 G)</strong>.</p>
           </div>
           <div class="shop-map-strip" aria-label="Ingame-Anordnung der 3 Shops">
             <div class="shop-portal-col">
@@ -336,12 +355,12 @@
           <article class="step-card">
             <div class="step-num"><span class="step-badge">2</span> Goldene Regel</div>
             <h3>Income schlägt alles</h3>
-            <p>Jedes Creep, das du sendest, erhöht dauerhaft dein <strong>Income</strong> (regelmäßiges Gold). Horte kein Gold – gib es früh fast komplett für Creeps aus!</p>
+            <p>Gold bekommst du durch besiegte Creeps und alle paar Sekunden als <strong>Income</strong>. Jedes gesendete Creep erhöht dein Income dauerhaft – gib dein Gold früh fast komplett für Creeps aus!</p>
           </article>
           <article class="step-card">
             <div class="step-num"><span class="step-badge">3</span> Einkaufen</div>
             <h3>Erst Items, dann Stats</h3>
-            <p>Kauf zuerst richtige Items in den 3 Shops (siehe <strong>Items</strong>-Tab). Attributpunkte per Chat (<code>-str</code>/<code>-agi</code>/<code>-int</code>) lohnen sich erst, wenn dein Build steht.</p>
+            <p>Kauf zuerst richtige Items in den 3 Shops (siehe <strong>Items</strong>-Tab). Attributpunkte per Chat (<code>-str</code> / <code>-agi</code> / <code>-int</code>) lohnen sich erst, wenn dein Build steht.</p>
           </article>
           <article class="step-card">
             <div class="step-num"><span class="step-badge">4</span> Lategame</div>
@@ -354,7 +373,7 @@
         <article class="rule-card">
           <div class="rule-card-head">
             <h2>Schnell-Tasten am Spielstart (1–6)</h2>
-            <span class="rule-card-sub">Creeps senden &amp; Items kaufen, ohne von deiner Lane wegzuscrollen</span>
+            <span class="rule-card-sub">Für die ersten Runden reichen 1 &amp; 2 – 3 bis 6 sind optional für später</span>
           </div>
 
           <div class="cheat-2">
@@ -383,31 +402,31 @@
                   <tr class="key-highlight">
                     <td><code>1</code></td>
                     <td><strong>Dein Held</strong> (oder <code>F1</code>)</td>
-                    <td>Sofort zurück zur Heldensteuerung</td>
+                    <td>Sofort zurück zur Heldensteuerung <em>(Start-Basis)</em></td>
                   </tr>
                   <tr class="key-highlight">
                     <td><code>2</code></td>
                     <td><strong>Creep-Gebäude</strong></td>
-                    <td>Creeps schicken, ohne wegzuscrollen</td>
+                    <td>Creeps schicken, ohne wegzuscrollen <em>(Start-Basis)</em></td>
                   </tr>
                   <tr>
                     <td><code>3</code></td>
-                    <td>Hero Monsters</td>
+                    <td>Hero Monsters <em>(optional)</em></td>
                     <td>Finisher-Bosse schnell senden</td>
                   </tr>
                   <tr>
                     <td><code>4</code></td>
-                    <td>Shop oben (Magical Artifacts)</td>
+                    <td>Shop oben (🔮 Magical Artifacts)</td>
                     <td>Wings, Sobi-Mask, Fury Claws, Heart, Circlet</td>
                   </tr>
                   <tr>
                     <td><code>5</code></td>
-                    <td>Shop Mitte (Armory)</td>
+                    <td>Shop Mitte (⚔️ Armory)</td>
                     <td>Waffen, Rüstungen, Shield of Honor</td>
                   </tr>
                   <tr>
                     <td><code>6</code></td>
-                    <td>Shop unten (Potion Shop)</td>
+                    <td>Shop unten (🧪 Potion Shop)</td>
                     <td>Tränke nachkaufen &amp; per Wings abholen</td>
                   </tr>
                 </tbody>
@@ -428,7 +447,7 @@
                 <span class="tier-name">Tier 1 – Creeps</span>
                 <span class="tier-cost">Kostenlos</span>
               </div>
-              <p>Am Anfang im <em>Creep Choser</em> Good oder Bad wählen. Die günstigsten Creeps (5–55 Gold) bringen das <strong>meiste Income pro Gold</strong> (bis 20 % Rendite).</p>
+              <p>Am Anfang im <em>Creep Chooser</em> <strong>Good</strong> oder <strong>Bad</strong> wählen (andere Modelle, gleiche Stärke). Die günstigsten Creeps (5–55 G) bringen das <strong>meiste Income pro Gold</strong> (bis 20 % Rendite, z. B. 100 G = +20 Income).</p>
               <p style="color: var(--text-muted);">Bonus: Ab <strong>1.000 Team-Income</strong> bekommen Tier-1-Creeps +50 % HP, ab <strong>4.000</strong> sogar +100 % HP.</p>
             </div>
             <div class="tier-box">
@@ -443,7 +462,7 @@
                 <span class="tier-name">Tier 3 – Best Creeps</span>
                 <span class="tier-cost">100.000 Gold</span>
               </div>
-              <p><strong>Wichtiges Bonus-Fenster:</strong> Upgrade idealerweise erst bei <strong>20.001–30.000 Income</strong> – dann gibt es bis zu <strong>+5.000 Bonus-Income geschenkt</strong>! Vorher kurz mit <code>-u</code> prüfen.</p>
+              <p><strong>Wichtiges Bonus-Fenster:</strong> Upgrade idealerweise erst bei <strong>20.001–30.000 Income</strong> – in diesem Bereich schenkt dir die Map bis zu <strong>+5.000 Bonus-Income</strong>! Vorher kurz mit <code>-u</code> prüfen.</p>
             </div>
           </div>
 
@@ -464,7 +483,7 @@
               <span>Zoomt die Kamera weit raus – am besten <strong>sofort zum Spielstart</strong> eingeben.</span>
             </div>
             <div class="cmd-quick-card">
-              <code>-str</code> / <code>-agi</code> / <code>-int</code>
+              <code>-str / -agi / -int</code>
               <span>Steckt Gold in dein Hauptattribut (je 100 G, z. B. <code>-str max</code>).</span>
             </div>
             <div class="cmd-quick-card">
@@ -533,7 +552,10 @@
     <div id="ft-body" class="floating-tip-body"></div>
   </div>
 
+  <!-- ACTION TOAST -->
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite"></div>
+
   <script src="js/data.js?v=65c65f8f" defer></script>
-  <script src="js/app.js?v=d80564b5" defer></script>
+  <script src="js/app.js?v=af7f4128" defer></script>
 </body>
 </html>

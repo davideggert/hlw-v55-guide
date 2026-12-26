@@ -75,6 +75,7 @@ const state = {
   diffs: new Set(),
   roles: new Set(),
   selectedId: "blood-mage",
+  detailTab: "skills",
   // Teams tab (Option T1-C)
   teamsSubTab: "builder",
   teamSize: 4,
@@ -82,6 +83,7 @@ const state = {
   balanced: true,
   rolledSlots: [], // [{heroId, locked}]
   activeSlot: 0,
+  poolOpen: false,
   poolDiffs: new Set(),
   poolRoles: new Set(),
   poolSort: "diff",
@@ -122,6 +124,7 @@ const heroDetailCol = document.getElementById("hero-detail-col");
 const detailModal = document.getElementById("detail-modal");
 const modalDetailBody = document.getElementById("modal-detail-body");
 const modalCloseBtn = document.getElementById("modal-close-btn");
+const toastEl = document.getElementById("toast-notice");
 
 // Teams tab refs (Option T1-C)
 const teamSubtabBtns = document.querySelectorAll("[data-team-subtab]");
@@ -135,6 +138,10 @@ const genClearBtn = document.getElementById("gen-clear-btn");
 const genRollBtn = document.getElementById("gen-roll-btn");
 const rolledGrid = document.getElementById("rolled-grid");
 const genEvalEl = document.getElementById("gen-eval");
+const teamPoolDrawer = document.getElementById("team-pool-drawer");
+const teamPoolToggleBtn = document.getElementById("team-pool-toggle-btn");
+const teamPoolToggleLbl = document.getElementById("team-pool-toggle-lbl");
+const teamPoolCloseBtn = document.getElementById("team-pool-close-btn");
 const teamPoolTargetEl = document.getElementById("team-pool-target");
 const teamPoolCountEl = document.getElementById("team-pool-count");
 const poolDiffBtns = document.querySelectorAll("[data-pool-diff]");
@@ -355,7 +362,8 @@ const SHOP_SHORT = {
 };
 
 function formatCostShort(it) {
-  if (it.cost >= 100000) return `${Math.round(it.cost / 1000)}k G`;
+  if (it.cost === 300000) return "100k + 2🪵";
+  if (it.cost === 200000) return "100k + 1🪵";
   if (it.cost >= 10000) return `${Math.round(it.cost / 1000)}k G`;
   if (it.cost === 4000) return "4k G";
   if (it.cost === 6000) return "6k G";
@@ -376,7 +384,7 @@ function renderBuildColumn(phaseKey, title, sub, itemIds, noteText) {
           const it = itemById.get(id);
           if (!it) return "";
           const shop = SHOP_META[it.shop];
-          const tip = `${it.name} (${it.costLabel}) · ${shop.name} (${shop.pos}) – ${it.effect}`;
+          const tip = `${it.name} (${it.costLabel}, 1 Holz = 100.000 G) · ${shop.name} (${shop.pos}) – ${it.effect}`;
           return `
             <button type="button" class="build-item-card" data-jump-item="${it.id}" title="${escapeHtml(tip)}">
               <span class="build-item-top">
@@ -399,6 +407,7 @@ function buildDetailHtml(hero) {
   const tav = TAVERN_META[hero.tavPos];
   const rngEmoji = hero.isMelee ? "🗡️" : "🏹";
   const cmd = "-" + hero.attr.toLowerCase();
+  const isItemsTab = state.detailTab === "items";
 
   return `
     <div class="detail-card">
@@ -432,46 +441,57 @@ function buildDetailHtml(hero) {
 
       <div class="ingame-strip">
         <span>Fundort: <strong>${escapeHtml(tav.name)}</strong></span>
-        <span>Stat-Kauf: <code>${cmd}</code> (${ATTR_NAMES[hero.attr]})</span>
+        <span>Stat-Kauf: <code>${cmd}</code> (Hauptattribut: ${ATTR_NAMES[hero.attr]})</span>
       </div>
 
-      <div class="build-section">
-        <div class="build-section-head">
-          <span class="section-eyebrow" style="margin:0;">Empfohlene Items</span>
-          <span class="build-section-hint">Klick öffnet Shop-Infos</span>
+      <div class="detail-tabs" role="tablist" aria-label="Heldendetails umschalten">
+        <button type="button" class="detail-tab-btn${!isItemsTab ? " active" : ""}" data-detail-tab="skills" role="tab" aria-selected="${!isItemsTab}">
+          Fähigkeiten &amp; Tipps (${hero.abilities.length})
+        </button>
+        <button type="button" class="detail-tab-btn${isItemsTab ? " active" : ""}" data-detail-tab="items" role="tab" aria-selected="${isItemsTab}">
+          Empfohlene Items (6 Slots)
+        </button>
+      </div>
+
+      ${isItemsTab ? `
+        <div class="build-section">
+          <div class="build-section-head">
+            <span class="section-eyebrow" style="margin:0;">Kaufplan (1🪵 = 100.000 Gold)</span>
+            <span class="build-section-hint">Klick öffnet Shop-Infos</span>
+          </div>
+          <div class="build-cols-grid">
+            ${renderBuildColumn("early", "Early", "Start · 4 Slots", hero.builds.early, "2 Slots frei für Tränke")}
+            ${renderBuildColumn("mid", "Mid", "Midgame · 4 Slots", hero.builds.mid, "Ersetzt Early-Items")}
+            ${renderBuildColumn("endgame", "Endgame", "Volles 6-Slot-Build", hero.builds.endgame, "")}
+          </div>
         </div>
-        <div class="build-cols-grid">
-          ${renderBuildColumn("early", "Early", "Start · 4 Slots", hero.builds.early, "2 Slots frei für Tränke")}
-          ${renderBuildColumn("mid", "Mid", "Tier 2 · 4 Slots", hero.builds.mid, "Ersetzt Early-Items")}
-          ${renderBuildColumn("endgame", "Endgame", "Volles 6-Slot-Build", hero.builds.endgame, "")}
+      ` : `
+        <div class="tips-section">
+          <div class="section-eyebrow">Wichtig zu wissen</div>
+          <ul class="tips-list">
+            ${hero.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}
+          </ul>
+          <div class="synergy-line"><strong>Passt gut zu:</strong> ${escapeHtml(hero.synergy)}</div>
         </div>
-      </div>
 
-      <div class="tips-section">
-        <div class="section-eyebrow">Wichtig zu wissen</div>
-        <ul class="tips-list">
-          ${hero.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}
-        </ul>
-        <div class="synergy-line"><strong>Passt gut zu:</strong> ${escapeHtml(hero.synergy)}</div>
-      </div>
+        <div class="abilities-head">Fähigkeiten (${hero.abilities.length})</div>
 
-      <div class="abilities-head">Fähigkeiten (${hero.abilities.length})</div>
-
-      <ul class="ability-list">
-        ${hero.abilities.map(ab => `
-          <li class="ability-item">
-            <div class="ability-header-row">
-              <div class="ability-name-wrap">
-                <span class="ability-name">${escapeHtml(ab.name)}</span>
-                <span class="kind-badge ${ab.kind}">${escapeHtml(ab.kind)}</span>
-                ${ab.channel ? '<span class="kind-badge Channel">Kanalisiert</span>' : ""}
+        <ul class="ability-list">
+          ${hero.abilities.map(ab => `
+            <li class="ability-item">
+              <div class="ability-header-row">
+                <div class="ability-name-wrap">
+                  <span class="ability-name">${escapeHtml(ab.name)}</span>
+                  <span class="kind-badge ${ab.kind}">${escapeHtml(ab.kind)}</span>
+                  ${ab.channel ? '<span class="kind-badge Channel">Kanalisiert</span>' : ""}
+                </div>
+                ${ab.meta ? `<span class="ability-stats">${escapeHtml(ab.meta)}</span>` : ""}
               </div>
-              ${ab.meta ? `<span class="ability-stats">${escapeHtml(ab.meta)}</span>` : ""}
-            </div>
-            <div class="ability-de">${escapeHtml(ab.de)}</div>
-          </li>
-        `).join("")}
-      </ul>
+              <div class="ability-de">${escapeHtml(ab.de)}</div>
+            </li>
+          `).join("")}
+        </ul>
+      `}
     </div>
   `;
 }
@@ -673,9 +693,29 @@ function renderTeamPool() {
   }).join("");
 }
 
+let toastTimer = null;
+function showToast(msg) {
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+}
+
+function setTeamPoolOpen(open) {
+  state.poolOpen = !!open;
+  if (teamPoolDrawer) teamPoolDrawer.classList.toggle("open", state.poolOpen);
+  if (teamPoolToggleBtn) teamPoolToggleBtn.setAttribute("aria-expanded", state.poolOpen ? "true" : "false");
+  if (teamPoolToggleLbl) {
+    teamPoolToggleLbl.textContent = state.poolOpen ? "Helden-Auswahl schließen ▴" : "Manuell aus 40 Helden wählen ▾";
+  }
+  renderTeamsTab();
+}
+
 function renderTeamsTab() {
   tsizeBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.tsize) === state.teamSize));
   tdiffBtns.forEach(b => b.classList.toggle("active", state.allowedDiffs.has(Number(b.dataset.tdiff))));
+  if (teamPoolDrawer) teamPoolDrawer.classList.toggle("open", state.poolOpen);
 
   while (state.rolledSlots.length < state.teamSize) {
     state.rolledSlots.push({ heroId: null, locked: false });
@@ -689,7 +729,7 @@ function renderTeamsTab() {
 
   rolledGrid.innerHTML = state.rolledSlots.map((slot, idx) => {
     const h = heroById.get(slot.heroId);
-    const isTarget = idx === state.activeSlot;
+    const isTarget = state.poolOpen && idx === state.activeSlot;
     const slotLbl = `Spieler ${idx + 1}`;
     const rerollTip = `Nur Spieler ${idx + 1} neu würfeln`;
     if (!h) {
@@ -701,7 +741,8 @@ function renderTeamsTab() {
               <button type="button" class="slot-icon-btn" data-reroll-slot="${idx}" title="${rerollTip}">🔄</button>
             </div>
           </div>
-          <div class="slot-empty-state">Unten Helden anklicken</div>
+          <div class="slot-empty-state" data-pick-slot="${idx}">+ Held auswählen</div>
+          <button type="button" class="slot-change-btn" data-pick-slot="${idx}">+ Held wählen</button>
         </div>
       `;
     }
@@ -733,6 +774,7 @@ function renderTeamsTab() {
           <span style="display:inline-flex;align-items:center;gap:5px;">${renderDiffDots(h.difficulty)} ${DIFF_LABELS[h.difficulty]}</span>
           <span style="display:inline-flex;align-items:center;gap:5px;" data-tip="tavern" title="${escapeHtml(tav.name)}">${renderTavernSvg(h.tavPos, 13)} ${escapeHtml(tav.short)}</span>
         </div>
+        <button type="button" class="slot-change-btn" data-pick-slot="${idx}">Held wechseln</button>
       </div>
     `;
   }).join("");
@@ -899,10 +941,12 @@ function renderItemsList() {
                     <span>${s.emoji} ${escapeHtml(s.name)} (${s.pos})</span>
                   </span>
                   <span class="shop-pill">${escapeHtml(p.short)}</span>
-                  <span class="shop-pill">${roleIcons}</span>
                 </div>
                 <div class="item-card-effect">${escapeHtml(it.effect)}</div>
-                <div class="item-card-for">${escapeHtml(it.forWhom)}</div>
+                <div class="item-card-foot">
+                  <div class="item-card-for">${escapeHtml(it.forWhom)}</div>
+                  <div class="item-role-row">${roleIcons}</div>
+                </div>
               </div>
             </article>
           `;
@@ -1078,17 +1122,30 @@ heroListCol.addEventListener("click", e => {
 });
 
 function handleDetailClick(e) {
+  const tabBtn = e.target.closest("[data-detail-tab]");
+  if (tabBtn) {
+    state.detailTab = tabBtn.dataset.detailTab;
+    renderDetail();
+    return;
+  }
   const itemBtn = e.target.closest("[data-jump-item]");
   if (itemBtn) jumpToItem(itemBtn.dataset.jumpItem);
 }
 heroDetailCol.addEventListener("click", handleDetailClick);
 modalDetailBody.addEventListener("click", handleDetailClick);
 
-// Teams tab events (Option T1-C)
+// Teams tab events (Option T1-C with collapsible drawer)
 teamSubtabBtns.forEach(b => b.addEventListener("click", () => {
   hideTooltip();
   setTeamsSubTab(b.dataset.teamSubtab);
 }));
+
+if (teamPoolToggleBtn) {
+  teamPoolToggleBtn.addEventListener("click", () => setTeamPoolOpen(!state.poolOpen));
+}
+if (teamPoolCloseBtn) {
+  teamPoolCloseBtn.addEventListener("click", () => setTeamPoolOpen(false));
+}
 
 tsizeBtns.forEach(b => b.addEventListener("click", () => {
   state.teamSize = Number(b.dataset.tsize);
@@ -1111,7 +1168,7 @@ if (genClearBtn) {
   genClearBtn.addEventListener("click", () => {
     state.rolledSlots = Array.from({ length: state.teamSize }, () => ({ heroId: null, locked: false }));
     state.activeSlot = 0;
-    renderTeamsTab();
+    setTeamPoolOpen(true);
   });
 }
 
@@ -1138,7 +1195,15 @@ rolledGrid.addEventListener("click", e => {
     const idx = Number(clearBtn.dataset.clearSlot);
     state.rolledSlots[idx] = { heroId: null, locked: false };
     state.activeSlot = idx;
-    renderTeamsTab();
+    setTeamPoolOpen(true);
+    return;
+  }
+  const pickBtn = e.target.closest("[data-pick-slot]");
+  if (pickBtn) {
+    e.stopPropagation();
+    state.activeSlot = Number(pickBtn.dataset.pickSlot);
+    setTeamPoolOpen(true);
+    if (teamPoolDrawer) teamPoolDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return;
   }
   const openBtn = e.target.closest("[data-open-hero]");
@@ -1150,7 +1215,7 @@ rolledGrid.addEventListener("click", e => {
   const slotCard = e.target.closest("[data-select-slot]");
   if (slotCard) {
     state.activeSlot = Number(slotCard.dataset.selectSlot);
-    renderTeamsTab();
+    if (state.poolOpen) renderTeamsTab();
   }
 });
 
@@ -1177,6 +1242,7 @@ if (teamPoolGrid) {
     const btn = e.target.closest("[data-pool-pick]");
     if (!btn) return;
     const heroId = btn.dataset.poolPick;
+    const h = heroById.get(heroId);
     const idx = state.activeSlot;
     const existingIdx = state.rolledSlots.slice(0, state.teamSize).findIndex(s => s.heroId === heroId);
     if (existingIdx !== -1 && existingIdx !== idx) {
@@ -1186,6 +1252,7 @@ if (teamPoolGrid) {
     } else {
       state.rolledSlots[idx] = { heroId, locked: true };
     }
+    if (h) showToast(`${h.name} → Spieler ${idx + 1}`);
     const nextEmpty = state.rolledSlots.slice(0, state.teamSize).findIndex(s => !s.heroId);
     if (nextEmpty !== -1) state.activeSlot = nextEmpty;
     else state.activeSlot = (idx + 1) % state.teamSize;
@@ -1274,5 +1341,6 @@ syncHeroFilterUI();
 syncItemFilterUI();
 renderHeroList();
 renderDetail();
-rollTeam();
+state.rolledSlots = ["tauren-soldier", "blood-mage", "priestress-of-the-moon", "chevalier"].map(id => ({ heroId: id, locked: false }));
+renderTeamsTab();
 renderItemsList();
