@@ -29,23 +29,63 @@ const PHASE_META = {
 };
 
 const DIFF_LABELS = { 1: "Einfach", 2: "Mittel", 3: "Schwer", 4: "Experte" };
+const SORT_LABELS = { diff: "Schwierigkeit", role: "Rolle", tavern: "Taverne" };
 const ATTR_NAMES = { STR: "Stärke", AGI: "Beweglichkeit", INT: "Intelligenz" };
+
+const TIPS = {
+  Tank: {
+    title: "🛡️ Tank (Frontline)",
+    body: "Steht ganz vorne, hält den Schaden der Creeps aus und blockt die Welle, damit Fernkämpfer sicher schießen können."
+  },
+  AoE: {
+    title: "💥 AoE (Flächenschaden)",
+    body: "Trifft viele Creeps gleichzeitig mit Zaubern, Splash oder Multishot – räumt große Gegnermassen schnell ab."
+  },
+  DPS: {
+    title: "🎯 DPS (Schaden / Carry)",
+    body: "Hoher anhaltender Angriffsschaden – besonders wichtig im Lategame gegen zähe Bosse und starke Finisher."
+  },
+  Support: {
+    title: "✨ Support (Auren & Heilung)",
+    body: "Stärkt das ganze Team passiv über Auren (Schaden, Rüstung, Mana), Heilung oder Kontrolle (Stun/Hex)."
+  },
+  tavern: {
+    title: "Taverne (2×2-Position)",
+    body: "Unten in deiner Basis stehen 4 Tavernen im 2×2-Quadrat. Das goldene Feld zeigt genau, in welcher Taverne du diesen Helden am Spielstart kaufst."
+  },
+  melee: {
+    title: "🗡️ Nahkampf",
+    body: "Kämpft direkt an der Front (100 Reichweite). Hält meist mehr aus, bekommt aber mehr Schaden ab – früh auf Rüstung/Lebensraub achten."
+  },
+  ranged: {
+    title: "🏹 Fernkampf",
+    body: "Greift aus sicherer Distanz (500–900 Reichweite) hinter dem Tank an. Sehr sicher, aber empfindlich wenn Creeps durchbrechen."
+  },
+  sort: {
+    title: "Sortierung",
+    body: "Gruppiert die Helden nach Schwierigkeit, Rolle oder nach den 4 Tavernen (die 4 Gebäude unten in deiner Basis, in denen du deinen Helden kaufst)."
+  }
+};
 
 const state = {
   activeTab: "heroes",
-  // Heroes tab
-  groupBy: "role",
+  // Heroes tab (Option M2)
+  groupBy: "diff",
   search: "",
-  role: "ALL",
-  range: "ALL",
-  diff: "ALL",
+  diffs: new Set(),
+  roles: new Set(),
   selectedId: "blood-mage",
-  // Teams tab
+  // Teams tab (Option T1-C)
+  teamsSubTab: "builder",
   teamSize: 4,
   allowedDiffs: new Set([1, 2, 3, 4]),
   balanced: true,
   rolledSlots: [], // [{heroId, locked}]
-  comboSizeFilter: "ALL",
+  activeSlot: 0,
+  poolDiffs: new Set(),
+  poolRoles: new Set(),
+  poolSort: "diff",
+  comboSizeFilter: "4",
   comboDiffFilter: "ALL",
   // Items tab
   itemGroupBy: "shop",
@@ -67,14 +107,12 @@ const tabPanels = {
 };
 const searchInput = document.getElementById("hero-search");
 const searchClear = document.getElementById("search-clear");
-const groupBtns = document.querySelectorAll("[data-group]");
+const heroDiffBtns = document.querySelectorAll("[data-hero-diff]");
 const roleToggleBtns = document.querySelectorAll("[data-role-toggle]");
+const heroSortBtns = document.querySelectorAll("[data-hero-sort]");
 const ddTriggers = document.querySelectorAll("[data-dd-trigger]");
 const ddMenus = document.querySelectorAll("[data-dd-menu]");
-const ddDiffSetBtns = document.querySelectorAll("[data-diff-set]");
-const ddRangeSetBtns = document.querySelectorAll("[data-range-set]");
-const ddLabelDiff = document.getElementById("dd-label-diff");
-const ddLabelRange = document.getElementById("dd-label-range");
+const ddLabelHeroSort = document.getElementById("dd-label-hero-sort");
 const heroResetBtn = document.getElementById("hero-reset-btn");
 const resultCount = document.getElementById("result-count");
 const heroListCol = document.getElementById("hero-list-col");
@@ -83,13 +121,25 @@ const detailModal = document.getElementById("detail-modal");
 const modalDetailBody = document.getElementById("modal-detail-body");
 const modalCloseBtn = document.getElementById("modal-close-btn");
 
-// Teams tab refs
+// Teams tab refs (Option T1-C)
+const teamSubtabBtns = document.querySelectorAll("[data-team-subtab]");
+const teamSubPanels = {
+  builder: document.getElementById("teams-sub-builder"),
+  combos: document.getElementById("teams-sub-combos")
+};
 const tsizeBtns = document.querySelectorAll("[data-tsize]");
 const tdiffBtns = document.querySelectorAll("[data-tdiff]");
-const genBalancedCheck = document.getElementById("gen-balanced");
+const genClearBtn = document.getElementById("gen-clear-btn");
 const genRollBtn = document.getElementById("gen-roll-btn");
 const rolledGrid = document.getElementById("rolled-grid");
 const genEvalEl = document.getElementById("gen-eval");
+const teamPoolTargetEl = document.getElementById("team-pool-target");
+const teamPoolCountEl = document.getElementById("team-pool-count");
+const poolDiffBtns = document.querySelectorAll("[data-pool-diff]");
+const poolRoleBtns = document.querySelectorAll("[data-pool-role]");
+const poolSortBtns = document.querySelectorAll("[data-pool-sort]");
+const ddLabelPoolSort = document.getElementById("dd-label-pool-sort");
+const teamPoolGrid = document.getElementById("team-pool-grid");
 const comboSizeBtns = document.querySelectorAll("[data-csize]");
 const comboDiffBtns = document.querySelectorAll("[data-cdiff]");
 const combosCountEl = document.getElementById("combos-count");
@@ -186,9 +236,8 @@ function openHeroFromAnywhere(heroId) {
   if (!heroById.has(heroId)) return;
   state.selectedId = heroId;
   state.search = "";
-  state.role = "ALL";
-  state.range = "ALL";
-  state.diff = "ALL";
+  state.diffs.clear();
+  state.roles.clear();
   searchInput.value = "";
   searchClear.classList.remove("visible");
   closeAllDropdowns();
@@ -208,10 +257,8 @@ function openHeroFromAnywhere(heroId) {
 
 /* ---------------- TAB 1: HEROES ---------------- */
 function matchesHeroFilter(hero) {
-  if (state.role !== "ALL" && !hero.roles.includes(state.role)) return false;
-  if (state.range === "melee" && !hero.isMelee) return false;
-  if (state.range === "ranged" && hero.isMelee) return false;
-  if (state.diff !== "ALL" && String(hero.difficulty) !== state.diff) return false;
+  if (state.diffs.size > 0 && !state.diffs.has(hero.difficulty)) return false;
+  if (state.roles.size > 0 && !hero.roles.some(r => state.roles.has(r))) return false;
   if (state.search) {
     const q = state.search.toLowerCase();
     const hay = [
@@ -227,8 +274,8 @@ function matchesHeroFilter(hero) {
 
 function renderHeroList() {
   const filtered = HEROES.filter(matchesHeroFilter);
-  const hasHeroFilter = state.search.length > 0 || state.role !== "ALL" || state.range !== "ALL" || state.diff !== "ALL";
-  resultCount.textContent = hasHeroFilter ? `${filtered.length} / ${HEROES.length}` : `${HEROES.length} Helden`;
+  const hasHeroFilter = state.search.length > 0 || state.diffs.size > 0 || state.roles.size > 0;
+  resultCount.textContent = hasHeroFilter ? `${filtered.length} / ${HEROES.length} Helden` : `${HEROES.length} Helden`;
 
   if (filtered.length === 0) {
     heroListCol.innerHTML = `<div class="empty-state">Keine Helden für die aktuelle Filterauswahl gefunden.</div>`;
@@ -236,7 +283,13 @@ function renderHeroList() {
   }
 
   let groups = [];
-  if (state.groupBy === "role") {
+  if (state.groupBy === "diff") {
+    groups = [1, 2, 3, 4].map(d => ({
+      icon: `<span class="diff-pip d${d}" style="width:9px;height:9px;"></span>`,
+      title: DIFF_LABELS[d],
+      heroes: filtered.filter(h => h.difficulty === d).sort((a, b) => a.name.localeCompare(b.name))
+    })).filter(g => g.heroes.length > 0);
+  } else if (state.groupBy === "role") {
     groups = ["Tank", "AoE", "DPS", "Support"].map(r => ({
       icon: `<span>${ROLE_META[r].emoji}</span>`,
       title: ROLE_META[r].title,
@@ -246,7 +299,7 @@ function renderHeroList() {
     groups = ["tl", "tr", "bl", "br"].map(k => ({
       icon: renderTavernSvg(k, 15),
       title: TAVERN_META[k].name,
-      heroes: filtered.filter(h => h.tavPos === k)
+      heroes: filtered.filter(h => h.tavPos === k).sort((a, b) => a.difficulty - b.difficulty || a.name.localeCompare(b.name))
     })).filter(g => g.heroes.length > 0);
   }
 
@@ -352,13 +405,13 @@ function buildDetailHtml(hero) {
             <h2 class="detail-name">${escapeHtml(hero.name)}</h2>
             <div class="detail-subtitle">${escapeHtml(hero.title)}</div>
             <div class="detail-meta">
-              <span class="meta-tag highlight">${rngEmoji} ${escapeHtml(hero.rangeLabel)}</span>
+              <span class="meta-tag highlight" data-tip="${hero.isMelee ? "melee" : "ranged"}">${rngEmoji} ${escapeHtml(hero.rangeLabel)}</span>
               <span class="meta-tag highlight">${renderDiffDots(hero.difficulty)} ${escapeHtml(diffLabel)}</span>
-              ${hero.roles.map(r => `<span class="meta-tag">${ROLE_META[r].emoji} ${escapeHtml(ROLE_META[r].short)}</span>`).join("")}
+              ${hero.roles.map(r => `<span class="meta-tag" data-tip="${r}">${ROLE_META[r].emoji} ${escapeHtml(ROLE_META[r].short)}</span>`).join("")}
             </div>
           </div>
         </div>
-        <div class="tavern-box" title="${escapeHtml(tav.name)} (Ingame-Position)">
+        <div class="tavern-box" data-tip="tavern" title="${escapeHtml(tav.name)} (Ingame-Position)">
           ${renderTavernSvg(hero.tavPos, 24)}
           <span class="tavern-box-lbl">${escapeHtml(tav.short)}</span>
         </div>
@@ -432,34 +485,12 @@ function closeAllDropdowns() {
 }
 
 function syncHeroFilterUI() {
-  groupBtns.forEach(b => b.classList.toggle("active", b.dataset.group === state.groupBy));
-  roleToggleBtns.forEach(b => b.classList.toggle("active", b.dataset.roleToggle === state.role));
-  ddDiffSetBtns.forEach(b => b.classList.toggle("active", b.dataset.diffSet === state.diff));
-  ddRangeSetBtns.forEach(b => b.classList.toggle("active", b.dataset.rangeSet === state.range));
+  heroDiffBtns.forEach(b => b.classList.toggle("active", state.diffs.has(Number(b.dataset.heroDiff))));
+  roleToggleBtns.forEach(b => b.classList.toggle("active", state.roles.has(b.dataset.roleToggle)));
+  heroSortBtns.forEach(b => b.classList.toggle("active", b.dataset.heroSort === state.groupBy));
+  if (ddLabelHeroSort) ddLabelHeroSort.textContent = SORT_LABELS[state.groupBy] || "Schwierigkeit";
 
-  const diffTrig = document.querySelector('[data-dd-trigger="diff"]');
-  if (diffTrig && ddLabelDiff) {
-    if (state.diff === "ALL") {
-      diffTrig.classList.remove("active");
-      ddLabelDiff.textContent = "Schwierigkeit";
-    } else {
-      diffTrig.classList.add("active");
-      ddLabelDiff.innerHTML = `<span class="diff-pip d${state.diff}" style="vertical-align:middle;margin-right:4px;"></span>${DIFF_LABELS[state.diff]}`;
-    }
-  }
-
-  const rangeTrig = document.querySelector('[data-dd-trigger="range"]');
-  if (rangeTrig && ddLabelRange) {
-    if (state.range === "ALL") {
-      rangeTrig.classList.remove("active");
-      ddLabelRange.textContent = "Typ";
-    } else {
-      rangeTrig.classList.add("active");
-      ddLabelRange.textContent = state.range === "melee" ? "Nahkampf" : "Fernkampf";
-    }
-  }
-
-  const hasFilter = state.search.length > 0 || state.role !== "ALL" || state.range !== "ALL" || state.diff !== "ALL";
+  const hasFilter = state.search.length > 0 || state.diffs.size > 0 || state.roles.size > 0;
   if (heroResetBtn) heroResetBtn.classList.toggle("visible", hasFilter);
 }
 
@@ -565,28 +596,122 @@ function rollTeam(singleIndex = -1) {
   renderTeamsTab();
 }
 
+function setTeamsSubTab(sub) {
+  state.teamsSubTab = sub;
+  teamSubtabBtns.forEach(b => {
+    const active = b.dataset.teamSubtab === sub;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  Object.entries(teamSubPanels).forEach(([k, el]) => {
+    if (el) el.classList.toggle("active", k === sub);
+  });
+}
+
+function renderTeamPool() {
+  poolDiffBtns.forEach(b => b.classList.toggle("active", state.poolDiffs.has(Number(b.dataset.poolDiff))));
+  poolRoleBtns.forEach(b => b.classList.toggle("active", state.poolRoles.has(b.dataset.poolRole)));
+  poolSortBtns.forEach(b => b.classList.toggle("active", b.dataset.poolSort === state.poolSort));
+  if (ddLabelPoolSort) ddLabelPoolSort.textContent = SORT_LABELS[state.poolSort] || "Schwierigkeit";
+
+  if (state.activeSlot >= state.teamSize) state.activeSlot = 0;
+  const targetLbl = state.teamSize === 1 ? "Spieler 1" : `Spieler ${state.activeSlot + 1}`;
+  if (teamPoolTargetEl) teamPoolTargetEl.textContent = `Klicke einen Helden für: ${targetLbl}`;
+
+  const inTeamIds = new Set(state.rolledSlots.slice(0, state.teamSize).map(s => s.heroId).filter(Boolean));
+  const roleOrder = { Tank: 1, AoE: 2, DPS: 3, Support: 4 };
+  const tavOrder = { tl: 1, tr: 2, bl: 3, br: 4 };
+
+  let list = HEROES.filter(h => {
+    if (state.poolDiffs.size > 0 && !state.poolDiffs.has(h.difficulty)) return false;
+    if (state.poolRoles.size > 0 && !h.roles.some(r => state.poolRoles.has(r))) return false;
+    return true;
+  });
+
+  if (state.poolSort === "diff") {
+    list.sort((a, b) => a.difficulty - b.difficulty || a.name.localeCompare(b.name));
+  } else if (state.poolSort === "role") {
+    list.sort((a, b) => (roleOrder[a.primaryRole] || 9) - (roleOrder[b.primaryRole] || 9) || a.difficulty - b.difficulty || a.name.localeCompare(b.name));
+  } else {
+    list.sort((a, b) => (tavOrder[a.tavPos] || 9) - (tavOrder[b.tavPos] || 9) || a.difficulty - b.difficulty || a.name.localeCompare(b.name));
+  }
+
+  if (teamPoolCountEl) {
+    const hasFilter = state.poolDiffs.size > 0 || state.poolRoles.size > 0;
+    teamPoolCountEl.textContent = hasFilter ? `${list.length} / ${HEROES.length} Helden` : `${HEROES.length} Helden`;
+  }
+
+  if (list.length === 0) {
+    teamPoolGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:16px;">Keine Helden für diese Filterauswahl.</div>`;
+    return;
+  }
+
+  teamPoolGrid.innerHTML = list.map(h => {
+    const rMeta = ROLE_META[h.primaryRole];
+    const rngEmoji = h.isMelee ? "🗡️" : "🏹";
+    const rngTip = h.isMelee ? "Nahkampf" : "Fernkampf";
+    const inTeam = inTeamIds.has(h.id);
+    return `
+      <button type="button" class="team-pool-tile${inTeam ? " in-team" : ""}" data-pool-pick="${h.id}" title="${escapeHtml(h.name)} für ${targetLbl} auswählen">
+        <span class="team-pool-icon">${renderIconInner(h)}</span>
+        <span class="team-pool-info">
+          <span class="team-pool-name">${escapeHtml(h.name)}</span>
+          <span class="team-pool-meta">
+            <span class="tile-icons-inline">
+              <span title="${escapeHtml(rMeta.title)}">${rMeta.emoji}</span>
+              <span title="${rngTip}">${rngEmoji}</span>
+            </span>
+            ${renderDiffDots(h.difficulty)}
+          </span>
+        </span>
+      </button>
+    `;
+  }).join("");
+}
+
 function renderTeamsTab() {
   tsizeBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.tsize) === state.teamSize));
   tdiffBtns.forEach(b => b.classList.toggle("active", state.allowedDiffs.has(Number(b.dataset.tdiff))));
-  genBalancedCheck.checked = state.balanced;
+
+  while (state.rolledSlots.length < state.teamSize) {
+    state.rolledSlots.push({ heroId: null, locked: false });
+  }
+  if (state.rolledSlots.length > state.teamSize) {
+    state.rolledSlots = state.rolledSlots.slice(0, state.teamSize);
+  }
+  if (state.activeSlot >= state.teamSize) state.activeSlot = 0;
 
   const activeHeroes = state.rolledSlots.map(s => heroById.get(s.heroId)).filter(Boolean);
 
   rolledGrid.innerHTML = state.rolledSlots.map((slot, idx) => {
     const h = heroById.get(slot.heroId);
-    if (!h) return "";
+    const isTarget = idx === state.activeSlot;
+    const slotLbl = `Spieler ${idx + 1}`;
+    const rerollTip = `Nur Spieler ${idx + 1} neu würfeln`;
+    if (!h) {
+      return `
+        <div class="slot-card${isTarget ? " active-target" : ""}" data-select-slot="${idx}">
+          <div class="slot-card-top">
+            <span class="slot-player-lbl">${slotLbl}${isTarget ? ' <span class="slot-target-pill">aktiv</span>' : ""}</span>
+            <div class="slot-actions">
+              <button type="button" class="slot-icon-btn" data-reroll-slot="${idx}" title="${rerollTip}">🔄</button>
+            </div>
+          </div>
+          <div class="slot-empty-state">Unten Helden anklicken</div>
+        </div>
+      `;
+    }
     const rMeta = ROLE_META[h.primaryRole];
     const tav = TAVERN_META[h.tavPos];
     const rngEmoji = h.isMelee ? "🗡️" : "🏹";
-    const slotLbl = state.teamSize === 1 ? "1v1 · Solo-Held" : `Spieler ${idx + 1}`;
-    const rerollTip = state.teamSize === 1 ? "Neuen 1v1-Helden würfeln" : `Nur Spieler ${idx + 1} neu würfeln`;
     return `
-      <div class="slot-card${slot.locked ? " locked" : ""}">
+      <div class="slot-card${slot.locked ? " locked" : ""}${isTarget ? " active-target" : ""}" data-select-slot="${idx}">
         <div class="slot-card-top">
-          <span class="slot-player-lbl">${slotLbl}</span>
+          <span class="slot-player-lbl">${slotLbl}${isTarget ? ' <span class="slot-target-pill">aktiv</span>' : ""}</span>
           <div class="slot-actions">
-            <button type="button" class="slot-icon-btn${slot.locked ? " locked" : ""}" data-lock-slot="${idx}" title="${slot.locked ? "Fixierung lösen" : "Helden behalten"}">${slot.locked ? "🔒 Fix" : "🔓"}</button>
+            <button type="button" class="slot-icon-btn${slot.locked ? " locked" : ""}" data-lock-slot="${idx}" title="${slot.locked ? "Fixierung lösen" : "Helden behalten"}">${slot.locked ? "🔒" : "🔓"}</button>
             <button type="button" class="slot-icon-btn" data-reroll-slot="${idx}" title="${rerollTip}">🔄</button>
+            <button type="button" class="slot-icon-btn" data-clear-slot="${idx}" title="Platz leeren">&times;</button>
           </div>
         </div>
         <button type="button" class="slot-hero-btn" data-open-hero="${h.id}" title="Details zu ${escapeHtml(h.name)} öffnen">
@@ -594,7 +719,7 @@ function renderTeamsTab() {
           <span class="slot-hero-info">
             <span class="slot-hero-name">${escapeHtml(h.name)}</span>
             <span class="slot-hero-tag">${escapeHtml(h.tag)}</span>
-            <span class="tile-meta-row" style="margin-top:4px;">
+            <span class="tile-meta-row" style="margin-top:3px;">
               <span>${rMeta.emoji} ${rMeta.short}</span>
               <span>${rngEmoji} ${h.isMelee ? "Nah" : "Fern"}</span>
             </span>
@@ -602,13 +727,13 @@ function renderTeamsTab() {
         </button>
         <div class="slot-card-foot">
           <span style="display:inline-flex;align-items:center;gap:5px;">${renderDiffDots(h.difficulty)} ${DIFF_LABELS[h.difficulty]}</span>
-          <span style="display:inline-flex;align-items:center;gap:5px;" title="${escapeHtml(tav.name)}">${renderTavernSvg(h.tavPos, 13)} ${escapeHtml(tav.short)}</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;" data-tip="tavern" title="${escapeHtml(tav.name)}">${renderTavernSvg(h.tavPos, 13)} ${escapeHtml(tav.short)}</span>
         </div>
       </div>
     `;
   }).join("");
 
-  // Team evaluation
+  // Slim 1-line Team evaluation
   const meleeCnt = activeHeroes.filter(h => h.isMelee).length;
   const rangedCnt = activeHeroes.length - meleeCnt;
   const roleChecks = ["Tank", "AoE", "DPS", "Support"].map(r => ({
@@ -616,47 +741,35 @@ function renderTeamsTab() {
     ok: activeHeroes.some(h => h.roles.includes(r))
   }));
 
-  // Team strengths: max(best hero in role) blended with avg so a 4-man balanced team shows strong coverage
-  const score = key => {
-    if (!activeHeroes.length) return 0;
-    const vals = activeHeroes.map(h => h.stats[key]);
-    const mx = Math.max(...vals);
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    return Math.min(5, Math.round((mx * 0.65 + avg * 0.35) * 10) / 10);
-  };
-
   const missingRoles = roleChecks.filter(c => !c.ok).map(c => ROLE_META[c.role].short);
-  let hintText = "Sehr runde Zusammenstellung – alle 4 Kernaufgaben sind abgedeckt.";
-  if (state.teamSize === 1) {
-    hintText = "1v1-Solo-Lane: Achte auf eigenen Waveclear oder starken Sustain – fehlende Stärken über Items (z. B. Fury Claws / Dragonskin) ausgleichen.";
+  let hintText = "Sehr rundes Team – alle 4 Rollen abgedeckt.";
+  if (activeHeroes.length === 0) {
+    hintText = "Klicke unten Helden an oder würfle ein Team.";
+  } else if (activeHeroes.length < state.teamSize) {
+    hintText = `${activeHeroes.length} von ${state.teamSize} Plätzen belegt.`;
+  } else if (state.teamSize === 1) {
+    hintText = "Solo-Pick: Achte auf Waveclear oder Sustain (Rest über Items ausgleichen).";
   } else if (state.teamSize < 4 && missingRoles.length > 0) {
-    hintText = `Bei ${state.teamSize} Spielern normal: ${missingRoles.join(" / ")} nicht separat besetzt – über Items (z. B. Forbidden Circlet / Dragonskin) leicht ausgleichbar.`;
+    hintText = `Bei ${state.teamSize} Spielern normal – ${missingRoles.join(" / ")} über Items ausgleichbar.`;
   } else if (missingRoles.length > 0) {
-    hintText = `Hinweis: Aktuell fehlt noch ${missingRoles.join(", ")} (evtl. wegen gewählter Schwierigkeit oder fixierter Slots).`;
+    hintText = `Es fehlt noch: ${missingRoles.join(", ")}.`;
   }
 
   genEvalEl.innerHTML = `
-    <div class="gen-eval-left">
-      <div class="gen-eval-row">
-        <span>🗡️ Nahkampf: <strong>${meleeCnt}</strong></span>
-        <span>🏹 Fernkampf: <strong>${rangedCnt}</strong></span>
-      </div>
-      <div class="gen-eval-row" style="gap:6px;">
-        ${roleChecks.map(c => c.ok
-          ? `<span class="role-chip-ok">&#10003; ${ROLE_META[c.role].emoji} ${ROLE_META[c.role].short}</span>`
-          : `<span class="role-chip-miss">${ROLE_META[c.role].emoji} ${ROLE_META[c.role].short} fehlt</span>`
-        ).join("")}
-      </div>
-      <div class="gen-hint">${escapeHtml(hintText)}</div>
+    <div class="gen-eval-row">
+      <span data-tip="melee">🗡️ Nah: <strong>${meleeCnt}</strong></span>
+      <span data-tip="ranged">🏹 Fern: <strong>${rangedCnt}</strong></span>
     </div>
-    <div class="profile-bars" aria-label="Team-Stärken">
-      ${renderStatBar("💥", "Waveclear (AoE)", score("aoe"))}
-      ${renderStatBar("🛡️", "Frontline / Tank", score("tank"))}
-      ${renderStatBar("🎯", "Lategame-DPS", score("dps"))}
-      ${renderStatBar("✨", "Support & CC", score("sup"))}
+    <div class="gen-eval-row">
+      ${roleChecks.map(c => c.ok
+        ? `<span class="role-chip-ok" data-tip="${c.role}">&#10003; ${ROLE_META[c.role].emoji} ${ROLE_META[c.role].short}</span>`
+        : `<span class="role-chip-miss" data-tip="${c.role}">${ROLE_META[c.role].emoji} ${ROLE_META[c.role].short}</span>`
+      ).join("")}
     </div>
+    <span class="gen-hint">${escapeHtml(hintText)}</span>
   `;
 
+  renderTeamPool();
   renderCombos();
 }
 
@@ -682,7 +795,7 @@ function renderCombos() {
             <span class="meta-tag" style="display:inline-flex;align-items:center;gap:5px;"><span class="diff-pip d${c.difficulty}"></span>${escapeHtml(c.diffLabel)}</span>
           </div>
         </div>
-        <button type="button" class="combo-load-btn" data-load-combo="${c.id}">In Generator laden</button>
+        <button type="button" class="combo-load-btn" data-load-combo="${c.id}">In Planer laden</button>
       </div>
       <div class="combo-heroes">
         ${c.heroes.map(hid => {
@@ -820,8 +933,50 @@ function closeModal() {
   document.body.style.overflow = "";
 }
 
+/* ---------------- FLOATING TOOLTIPS ---------------- */
+const floatingTipEl = document.getElementById("floating-tip");
+const ftTitleEl = document.getElementById("ft-title");
+const ftBodyEl = document.getElementById("ft-body");
+function showTooltip(target, key) {
+  const info = TIPS[key];
+  if (!info || !floatingTipEl) return;
+  ftTitleEl.textContent = info.title;
+  ftBodyEl.textContent = info.body;
+  floatingTipEl.classList.add("show");
+  floatingTipEl.setAttribute("aria-hidden", "false");
+  const r = target.getBoundingClientRect();
+  const tw = floatingTipEl.offsetWidth || 260;
+  const th = floatingTipEl.offsetHeight || 72;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(10, Math.min(window.innerWidth - tw - 10, left));
+  let top = r.bottom + 8;
+  if (top + th > window.innerHeight - 10) top = r.top - th - 8;
+  floatingTipEl.style.left = left + "px";
+  floatingTipEl.style.top = Math.max(10, top) + "px";
+}
+function hideTooltip() {
+  if (!floatingTipEl) return;
+  floatingTipEl.classList.remove("show");
+  floatingTipEl.setAttribute("aria-hidden", "true");
+}
+document.addEventListener("mouseover", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t) showTooltip(t, t.dataset.tip);
+});
+document.addEventListener("mouseout", e => {
+  if (e.target.closest("[data-tip]")) hideTooltip();
+});
+document.addEventListener("focusin", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t) showTooltip(t, t.dataset.tip);
+});
+document.addEventListener("focusout", e => {
+  if (e.target.closest("[data-tip]")) hideTooltip();
+});
+window.addEventListener("scroll", hideTooltip, true);
+
 /* ---------------- EVENTS ---------------- */
-tabBtns.forEach(btn => btn.addEventListener("click", () => { setTab(btn.dataset.tab); window.scrollTo(0, 0); }));
+tabBtns.forEach(btn => btn.addEventListener("click", () => { hideTooltip(); setTab(btn.dataset.tab); window.scrollTo(0, 0); }));
 
 searchInput.addEventListener("input", () => {
   state.search = searchInput.value.trim();
@@ -835,10 +990,16 @@ searchClear.addEventListener("click", () => {
   renderHeroList(); searchInput.focus();
 });
 
-groupBtns.forEach(b => b.addEventListener("click", () => { state.groupBy = b.dataset.group; syncHeroFilterUI(); renderHeroList(); }));
+heroDiffBtns.forEach(b => b.addEventListener("click", () => {
+  const d = Number(b.dataset.heroDiff);
+  if (state.diffs.has(d)) state.diffs.delete(d); else state.diffs.add(d);
+  syncHeroFilterUI();
+  renderHeroList();
+}));
+
 roleToggleBtns.forEach(b => b.addEventListener("click", () => {
   const r = b.dataset.roleToggle;
-  state.role = state.role === r ? "ALL" : r;
+  if (state.roles.has(r)) state.roles.delete(r); else state.roles.add(r);
   syncHeroFilterUI();
   renderHeroList();
 }));
@@ -846,6 +1007,7 @@ roleToggleBtns.forEach(b => b.addEventListener("click", () => {
 ddTriggers.forEach(trig => {
   trig.addEventListener("click", e => {
     e.stopPropagation();
+    hideTooltip();
     const key = trig.dataset.ddTrigger;
     const menu = document.querySelector(`[data-dd-menu="${key}"]`);
     const isOpen = menu.classList.contains("open");
@@ -858,15 +1020,8 @@ ddTriggers.forEach(trig => {
   });
 });
 
-ddDiffSetBtns.forEach(b => b.addEventListener("click", () => {
-  state.diff = b.dataset.diffSet;
-  closeAllDropdowns();
-  syncHeroFilterUI();
-  renderHeroList();
-}));
-
-ddRangeSetBtns.forEach(b => b.addEventListener("click", () => {
-  state.range = b.dataset.rangeSet;
+heroSortBtns.forEach(b => b.addEventListener("click", () => {
+  state.groupBy = b.dataset.heroSort;
   closeAllDropdowns();
   syncHeroFilterUI();
   renderHeroList();
@@ -874,8 +1029,11 @@ ddRangeSetBtns.forEach(b => b.addEventListener("click", () => {
 
 if (heroResetBtn) {
   heroResetBtn.addEventListener("click", () => {
-    state.search = ""; state.role = "ALL"; state.range = "ALL"; state.diff = "ALL";
-    searchInput.value = ""; searchClear.classList.remove("visible");
+    state.search = "";
+    state.diffs.clear();
+    state.roles.clear();
+    searchInput.value = "";
+    searchClear.classList.remove("visible");
     closeAllDropdowns();
     syncHeroFilterUI();
     renderHeroList();
@@ -902,16 +1060,22 @@ function handleDetailClick(e) {
 heroDetailCol.addEventListener("click", handleDetailClick);
 modalDetailBody.addEventListener("click", handleDetailClick);
 
-// Teams tab events
+// Teams tab events (Option T1-C)
+teamSubtabBtns.forEach(b => b.addEventListener("click", () => {
+  hideTooltip();
+  setTeamsSubTab(b.dataset.teamSubtab);
+}));
+
 tsizeBtns.forEach(b => b.addEventListener("click", () => {
   state.teamSize = Number(b.dataset.tsize);
+  if (state.activeSlot >= state.teamSize) state.activeSlot = 0;
   rollTeam();
 }));
 
 tdiffBtns.forEach(b => b.addEventListener("click", () => {
   const d = Number(b.dataset.tdiff);
   if (state.allowedDiffs.has(d)) {
-    if (state.allowedDiffs.size === 1) return; // keep at least 1 difficulty active
+    if (state.allowedDiffs.size === 1) return;
     state.allowedDiffs.delete(d);
   } else {
     state.allowedDiffs.add(d);
@@ -919,16 +1083,20 @@ tdiffBtns.forEach(b => b.addEventListener("click", () => {
   rollTeam();
 }));
 
-genBalancedCheck.addEventListener("change", () => {
-  state.balanced = genBalancedCheck.checked;
-  rollTeam();
-});
+if (genClearBtn) {
+  genClearBtn.addEventListener("click", () => {
+    state.rolledSlots = Array.from({ length: state.teamSize }, () => ({ heroId: null, locked: false }));
+    state.activeSlot = 0;
+    renderTeamsTab();
+  });
+}
 
 genRollBtn.addEventListener("click", () => rollTeam());
 
 rolledGrid.addEventListener("click", e => {
   const lockBtn = e.target.closest("[data-lock-slot]");
   if (lockBtn) {
+    e.stopPropagation();
     const idx = Number(lockBtn.dataset.lockSlot);
     state.rolledSlots[idx].locked = !state.rolledSlots[idx].locked;
     renderTeamsTab();
@@ -936,12 +1104,70 @@ rolledGrid.addEventListener("click", e => {
   }
   const rerollBtn = e.target.closest("[data-reroll-slot]");
   if (rerollBtn) {
+    e.stopPropagation();
     rollTeam(Number(rerollBtn.dataset.rerollSlot));
     return;
   }
+  const clearBtn = e.target.closest("[data-clear-slot]");
+  if (clearBtn) {
+    e.stopPropagation();
+    const idx = Number(clearBtn.dataset.clearSlot);
+    state.rolledSlots[idx] = { heroId: null, locked: false };
+    state.activeSlot = idx;
+    renderTeamsTab();
+    return;
+  }
   const openBtn = e.target.closest("[data-open-hero]");
-  if (openBtn) openHeroFromAnywhere(openBtn.dataset.openHero);
+  if (openBtn) {
+    e.stopPropagation();
+    openHeroFromAnywhere(openBtn.dataset.openHero);
+    return;
+  }
+  const slotCard = e.target.closest("[data-select-slot]");
+  if (slotCard) {
+    state.activeSlot = Number(slotCard.dataset.selectSlot);
+    renderTeamsTab();
+  }
 });
+
+poolDiffBtns.forEach(b => b.addEventListener("click", () => {
+  const d = Number(b.dataset.poolDiff);
+  if (state.poolDiffs.has(d)) state.poolDiffs.delete(d); else state.poolDiffs.add(d);
+  renderTeamPool();
+}));
+
+poolRoleBtns.forEach(b => b.addEventListener("click", () => {
+  const r = b.dataset.poolRole;
+  if (state.poolRoles.has(r)) state.poolRoles.delete(r); else state.poolRoles.add(r);
+  renderTeamPool();
+}));
+
+poolSortBtns.forEach(b => b.addEventListener("click", () => {
+  state.poolSort = b.dataset.poolSort;
+  closeAllDropdowns();
+  renderTeamPool();
+}));
+
+if (teamPoolGrid) {
+  teamPoolGrid.addEventListener("click", e => {
+    const btn = e.target.closest("[data-pool-pick]");
+    if (!btn) return;
+    const heroId = btn.dataset.poolPick;
+    const idx = state.activeSlot;
+    const existingIdx = state.rolledSlots.slice(0, state.teamSize).findIndex(s => s.heroId === heroId);
+    if (existingIdx !== -1 && existingIdx !== idx) {
+      const prev = state.rolledSlots[idx];
+      state.rolledSlots[idx] = { heroId, locked: true };
+      state.rolledSlots[existingIdx] = prev && prev.heroId ? { heroId: prev.heroId, locked: prev.locked } : { heroId: null, locked: false };
+    } else {
+      state.rolledSlots[idx] = { heroId, locked: true };
+    }
+    const nextEmpty = state.rolledSlots.slice(0, state.teamSize).findIndex(s => !s.heroId);
+    if (nextEmpty !== -1) state.activeSlot = nextEmpty;
+    else state.activeSlot = (idx + 1) % state.teamSize;
+    renderTeamsTab();
+  });
+}
 
 comboSizeBtns.forEach(b => b.addEventListener("click", () => {
   state.comboSizeFilter = b.dataset.csize;
@@ -961,6 +1187,8 @@ combosGrid.addEventListener("click", e => {
       state.teamSize = combo.size;
       state.allowedDiffs = new Set([combo.difficulty]);
       state.rolledSlots = combo.heroes.map(hid => ({ heroId: hid, locked: false }));
+      state.activeSlot = 0;
+      setTeamsSubTab("builder");
       renderTeamsTab();
       document.getElementById("tab-teams").scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -986,7 +1214,7 @@ itemPhaseBtns.forEach(b => b.addEventListener("click", () => { state.itemPhase =
 
 modalCloseBtn.addEventListener("click", closeModal);
 detailModal.addEventListener("click", e => { if (e.target === detailModal) closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAllDropdowns(); if (detailModal.classList.contains("open")) closeModal(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAllDropdowns(); hideTooltip(); if (detailModal.classList.contains("open")) closeModal(); } });
 
 // Initial render
 syncHeroFilterUI();
